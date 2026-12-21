@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "schema_version": "1.0",
   "evaluated_on": "2026-12-21",
   "models": [
     "deepseek-v4.1-flash-1017"

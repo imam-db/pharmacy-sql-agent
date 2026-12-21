@@ -512,7 +512,7 @@ Tests: the export validates against its contract; every recorded run in it refer
 
 ### Implementation (phase 5, export)
 
-- `scripts/export_site.py` builds `export/agent.json` (contract version 1) from the committed reports, `evals/results/corrections.json`, the guard and nine recorded runs. It makes no model call and opens no database, so it can be rebuilt anywhere; a test fails when the committed file is not what the script builds.
+- `scripts/export_site.py` builds `export/agent.json` (contract `schema_version` 1.0, the key the warehouse site's case contract uses) from the committed reports, `evals/results/corrections.json`, the guard and nine recorded runs. It makes no model call and opens no database, so it can be rebuilt anywhere; a test fails when the committed file is not what the script builds.
 - Only reports run at temperature 0 on a whole split are counted. The two first runs of variant B (provider's default temperature, before the scorer fix) stay in `evals/results/` and are left out.
 - Each result cell is one (set, split, variant) over its runs: correct answers per run as scored and after corrections, accuracy, per-category counts, the ids of failed questions, mean tool calls and tokens, median p50 latency.
 - Recorded runs are picked by hand in `export/recorded_runs.yml`: six successes (one of them a recovery from a SQL error), two wrong answers and one run that ran out of steps. Their traces are copied to `export/traces/` because `runs/` is not committed. The script refuses a held-out question, and a test checks that no held-out question text is in the export; failed held-out questions appear by id only.

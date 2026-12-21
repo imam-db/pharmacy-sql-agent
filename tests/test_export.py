@@ -32,9 +32,9 @@ def test_the_committed_export_is_what_the_script_builds(committed):
 
 
 def test_top_level_contract(committed):
-    assert committed["version"] == export_site.EXPORT_VERSION == 1
+    assert committed["schema_version"] == export_site.SCHEMA_VERSION == "1.0"
     assert set(committed) == {
-        "version", "evaluated_on", "models", "temperature", "warehouse_commit", "max_tool_calls",
+        "schema_version", "evaluated_on", "models", "temperature", "warehouse_commit", "max_tool_calls",
         "question_sets", "variants", "results", "corrections", "recorded_runs", "guard_examples", "limits",
     }
     assert [v["name"] for v in committed["variants"]] == list(export_site.VARIANT_ORDER)

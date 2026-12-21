@@ -7,7 +7,7 @@ the guard. Makes no model call and opens no database, so the export can be rebui
     uv run python scripts/export_site.py
 
 The file is generated and committed; do not edit it by hand. Its shape is the contract with
-the page, versioned by EXPORT_VERSION and checked by tests/test_export.py.
+the page, versioned by SCHEMA_VERSION and checked by tests/test_export.py.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from agent.schema import load_card  # noqa: E402
 from evals.questions import SETS, load_questions  # noqa: E402
 from evals.run import load_variant  # noqa: E402
 
-EXPORT_VERSION = 1
+SCHEMA_VERSION = "1.0"  # same key and form as the warehouse case contract; a breaking change makes it 2.0
 RESULTS_DIR = ROOT / "evals" / "results"
 EXPORT_DIR = ROOT / "export"
 OUT_PATH = EXPORT_DIR / "agent.json"
@@ -238,7 +238,7 @@ def build() -> dict[str, Any]:
     commits = sorted({r["meta"]["warehouse_commit"] for r in reports})
     entries = yaml.safe_load((EXPORT_DIR / "recorded_runs.yml").read_text(encoding="utf-8"))
     return {
-        "version": EXPORT_VERSION,
+        "schema_version": SCHEMA_VERSION,
         "evaluated_on": max(r["meta"]["date"] for r in reports),
         "models": models,
         "temperature": 0,
