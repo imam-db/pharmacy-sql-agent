@@ -5,6 +5,8 @@
   "main": "frontdoor/src/index.ts",
   "compatibility_date": "2026-12-21",
   "workers_dev": true,
+  // No per-version preview URLs: an old version with the demo open must not stay reachable after the switch is closed.
+  "preview_urls": false,
   "observability": { "enabled": true },
   "vars": {
     // The kill switch: anything but "true" closes the demo. Opened by the owner on 2026-12-21.
