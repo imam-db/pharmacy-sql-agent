@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Spec (draft) for a live demo; roadmap: phase 5 done, the page and the portfolio card are live | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Export: `version` renamed to `schema_version: "1.0"` | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | ADR 0004: the results page lives on warehouse.vvizh.com | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | Repository published; first CI run passes | – |
@@ -21,6 +22,17 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Spec for a live demo
+
+### Added
+
+- `docs/specs/live-demo.md` (draft): a form on the agent page that runs the agent on a visitor's question. It proposes a service that runs the evaluated agent unchanged behind a front door with a challenge, per-visitor limits, a daily budget and a kill switch, and lists the decisions the owner has to make first. Nothing is built.
+
+### Changed
+
+- Roadmap: phase 5 is done. The results page is live at warehouse.vvizh.com/pharmacy/agent/ and the portfolio card is on vvizh.com.
+- Agent spec §10 points at the live page.
 
 ## 2026-12-21 — Export version key
 
