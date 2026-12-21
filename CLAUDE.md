@@ -12,6 +12,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
 - `uv run python scripts/export_site.py` — rebuild `export/agent.json` from the committed reports (no model call, no database); a test fails if the committed file is stale
 - `uv run --env-file .env python -m service --local` — the demo service on 127.0.0.1:8080 (`PORT` to change), no shared secret; `POST /ask` streams the agent's steps. A real question spends money. Deployed, it needs `DEMO_SHARED_SECRET` (spec `docs/specs/live-demo.md`, ADR 0005)
+- `npm test`, `npm run typecheck` — the front door Worker (`frontdoor/`); needs `npm ci` once. `npx wrangler deploy` builds the image and deploys: it needs Docker, costs money once open, and is asked first
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 
@@ -29,6 +30,8 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `evals/results/corrections.json` — answers a later-fixed gold answer had marked wrong; reports are never edited
 - `schema/marts.json` — generated; do not edit by hand
 - `tests/` — pytest; `test_guard.py` holds the adversarial list (add a case for every new way around the guard); `fakes.py` is the scripted model used instead of a provider
+- `service/` — the demo service: `core.py` (one question to events), `app.py` (HTTP), ADR 0005
+- `frontdoor/` — the Cloudflare Worker and Durable Object in front of it: `src/gate.ts` (limits, pure), `src/index.ts`; `wrangler.jsonc` and `Dockerfile` at the root, ADR 0006
 - `docs/` — spec, ADRs, roadmap
 
 ## Principles

@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Live demo, steps 3 and 4: `Dockerfile`, front door Worker with a Durable Object that owns the container; host is Cloudflare Containers (ADR 0006). Not deployed | [spec §4.3](docs/specs/live-demo.md), [ADR 0006](docs/adr/0006-the-demo-runs-on-cloudflare-containers.md) |
 | 2026-12-21 | – | Live demo spec: hosts compared (Cloud Run, Cloudflare Containers, Fly.io); Cloud Run proposed | [spec §12.1](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Live demo, step 2: `service/` runs the agent on one question and streams its steps; ADR 0005; 278 tests | [spec](docs/specs/live-demo.md), [ADR 0005](docs/adr/0005-a-demo-service-that-runs-the-evaluated-agent.md) |
 | 2026-12-21 | – | Spec (draft) for a live demo; roadmap: phase 5 done, the page and the portfolio card are live | [spec](docs/specs/live-demo.md) |
@@ -24,6 +25,21 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Front door and image
+
+### Added
+
+- `frontdoor/`: the Cloudflare Worker in front of the demo. In order: kill switch (`DEMO_OPEN`, closed unless exactly `true`), origin, request body, Turnstile, five questions per visitor per day, 100 per day in total, then the service. A refusal is a normal response with a message the page can show.
+- A Durable Object, `Demo`, keeps the counters and owns the container. The container has no address of its own. The shared secret is made at each container start.
+- `Dockerfile` and `.dockerignore`: the service with the marts file, downloaded at build time and pinned by checksum. Runs as a non-root user.
+- `wrangler.jsonc`, `package.json`: Wrangler, TypeScript and Vitest for the Worker only. `npm test` (28 tests), `npm run typecheck`. CI runs both.
+- ADR 0006: Cloudflare Containers as the host, chosen by the owner over the proposed Cloud Run.
+
+### Not done
+
+- Nothing is deployed and the image was never built: the owner's laptop has no Docker, so the first build is on Workers Builds. Starting the container and streaming through the Durable Object are untested until then.
+- The marts file the image downloads is not published yet (pharmacy-warehouse, the owner's decision).
 
 ## 2026-12-21 — Demo service
 

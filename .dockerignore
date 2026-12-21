@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!agent/
+!service/
+!schema/
+**/__pycache__/

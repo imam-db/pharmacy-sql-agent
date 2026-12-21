@@ -11,3 +11,8 @@ data/
 
 # Per-run agent traces
 runs/
+
+# Front door Worker (Node)
+node_modules/
+.wrangler/
+.dev.vars

@@ -1,0 +1,31 @@
+{
+  // The front door of the live demo (docs/specs/live-demo.md §4.3) and the container it owns.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pharmacy-sql-agent-demo",
+  "main": "frontdoor/src/index.ts",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // The kill switch: anything but "true" closes the demo. Closed until the owner opens it.
+    "DEMO_OPEN": "false",
+    "ALLOWED_ORIGIN": "https://warehouse.vvizh.com",
+    "PER_VISITOR_PER_DAY": "5",
+    "TOTAL_PER_DAY": "100"
+  },
+  // Secrets, set with `wrangler secret put`, never here:
+  //   TURNSTILE_SECRET, LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+  "containers": [
+    {
+      "class_name": "Demo",
+      "scheduling_policy": "durable_object",
+      "images": { "service": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "DEMO", "class_name": "Demo" }]
+  },
+  "exports": {
+    "Demo": { "type": "durable-object", "storage": "sqlite" }
+  }
+}

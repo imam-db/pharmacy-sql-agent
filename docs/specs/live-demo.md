@@ -1,6 +1,6 @@
 # Spec: a live demo, "ask the warehouse"
 
-Status: **In progress: the service is built and tested locally; nothing is deployed** · Decisions still open: §12, items 3 to 6 · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
+Status: **In progress: the service, the image definition and the front door are written and tested locally; nothing is deployed** · Host: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)) · Decisions still open: §12, items 4 to 6, and publishing the marts file · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
 
 ## 1. Goal
 
@@ -111,6 +111,8 @@ A Cloudflare Worker on a subdomain of `vvizh.com` (the zone is already there). I
 5. **Daily budget.** Proposed: 100 questions per day in total. When it is spent the demo closes until the next day, and says so.
 6. Forward to the service with a shared secret, and pass the stream back.
 
+As built ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)): the Worker does steps 1 to 3; a Durable Object does 4 to 6, keeps the counters in its own storage, and owns the container, which has no address of its own. The shared secret is made by the Durable Object at each container start. A visitor is counted by a hash of the address and the day, deleted the next day; the day turns over at midnight in Jakarta. `GET /status` tells the page whether the demo is open.
+
 A refusal is a normal response with a reason the page can show ("The demo has answered its 100 questions for today"), not an error.
 
 ### 4.4 The page
@@ -175,10 +177,10 @@ There are no prices in this repo: the evaluation never recorded cost. So this is
 | Step | Scope | Repo |
 | --- | --- | --- |
 | 0 | Owner's decisions (§12). ADRs: here, that this repo now hosts a service (it changes ADR 0004's "this repo's part ends at the export"); in vvizh-warehouse, JavaScript and a service call on one page; in pharmacy-warehouse, publishing row-level marts. Confirm the host's limits and prices | all three |
-| 1 | Marts-only DuckDB artefact as a release asset with a checksum | pharmacy-warehouse |
+| 1 | Marts-only DuckDB artefact as a release asset with a checksum. **Script written and the file built locally (46.7 MB, 12 tables); all 50 gold queries run on it. Not published** | pharmacy-warehouse |
 | 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model. **Done.** One real question was run through the local service on 2026-12-21: one tool call, an answer with SQL and assumptions, 8,845 tokens, 7.0 seconds | pharmacy-sql-agent |
-| 3 | Container image and deploy to the chosen host, key as a secret, not yet reachable from the page | pharmacy-sql-agent |
-| 4 | Front door Worker: challenge, limits, budget, kill switch, tests | pharmacy-sql-agent |
+| 3 | Container image and deploy to the chosen host, key as a secret, not yet reachable from the page. **`Dockerfile` written, not built** (no Docker on the owner's laptop; Workers Builds builds it). Not deployed | pharmacy-sql-agent |
+| 4 | Front door Worker: challenge, limits, budget, kill switch, tests. **Written; logic tested in Node; configuration validated by Wrangler. Not deployed** | pharmacy-sql-agent |
 | 5 | The form and stream on `/pharmacy/agent/`, behind a flag | vvizh-warehouse |
 | 6 | Hand tests on the deployed stack, then launch with a low budget (20 a day) for a week | all |
 | 7 | Raise the budget or leave it; write up what was learned in the README | pharmacy-sql-agent |
@@ -200,7 +202,7 @@ Every deploy and every change that spends money is asked first.
 
    The original wording, for the record: **Build it at all, now?** It is three repos, two deployed pieces and a recurring cost, and most of the work is deployment, limits and cost control rather than agent design. That is real AI engineering, and it is not in projects 2 and 3 as planned. The alternative is to leave the page as recordings and move on.
 2. ~~Approach A or B~~ Decided with the go-ahead: A, recorded as [ADR 0005](../adr/0005-a-demo-service-that-runs-the-evaluated-agent.md).
-3. **The host for the service.** Compared in §12.1 from the vendors' own pages on 2026-12-21. Proposed: Cloud Run; Cloudflare Containers if one vendor matters more than cost.
+3. ~~The host for the service.~~ Decided 2026-12-21: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)). Compared in §12.1; Cloud Run was proposed.
 4. **The budget:** five per visitor and 100 per day, as proposed, or other numbers. And the price per token of the provider, so §7 becomes a figure.
 5. **Store question text or not** (§6). Proposed: not.
 6. **Turnstile** as the challenge, or none and rely on the limits. Proposed: Turnstile.
