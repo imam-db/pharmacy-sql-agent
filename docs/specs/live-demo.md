@@ -200,10 +200,35 @@ Every deploy and every change that spends money is asked first.
 
    The original wording, for the record: **Build it at all, now?** It is three repos, two deployed pieces and a recurring cost, and most of the work is deployment, limits and cost control rather than agent design. That is real AI engineering, and it is not in projects 2 and 3 as planned. The alternative is to leave the page as recordings and move on.
 2. ~~Approach A or B~~ Decided with the go-ahead: A, recorded as [ADR 0005](../adr/0005-a-demo-service-that-runs-the-evaluated-agent.md).
-3. **The host for the service.** Candidates: Cloudflare Containers (one vendor, next to the Worker), Google Cloud Run, Fly.io. All scale to zero. Their current limits, cold-start times and prices are **not verified here** and are checked in step 0 before one is chosen.
+3. **The host for the service.** Compared in §12.1 from the vendors' own pages on 2026-12-21. Proposed: Cloud Run; Cloudflare Containers if one vendor matters more than cost.
 4. **The budget:** five per visitor and 100 per day, as proposed, or other numbers. And the price per token of the provider, so §7 becomes a figure.
 5. **Store question text or not** (§6). Proposed: not.
 6. **Turnstile** as the challenge, or none and rely on the limits. Proposed: Turnstile.
+
+### 12.1 Host comparison
+
+What the service needs: one small container (Python, DuckDB, a marts file of a few tens of MB), awake only while a question runs, able to hold a streamed response for up to 60 seconds. At the proposed budget of 100 questions a day and 7 to 20 seconds each, that is at most about 17 hours of running time a month.
+
+Read from the vendors' documentation and pricing pages on 2026-12-21. Where their own pages disagree, it is said.
+
+| | Cloud Run | Cloudflare Containers | Fly.io |
+| --- | --- | --- | --- |
+| Maturity | Generally available for years | Open beta | Generally available |
+| Idle cost | None: with request-based billing an instance is charged only while it handles requests, starts or shuts down | None once the instance sleeps; it sleeps after a timeout, 10 minutes by default and configurable. Memory is billed for the whole time it is awake, CPU only when used | A stopped machine costs its disk only, $0.15 per GB a month |
+| Included usage | Per month: 180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests (pricing page, stated for us-central1; another Google page says 240,000 vCPU-seconds) | On the Workers Paid plan: 375 vCPU-minutes and 25 GiB-hours of memory a month. The Free plan shows no container usage | $5 of usage on the Free plan, per the pricing docs; it is an allowance, not a cap |
+| This service, per month | Inside the included usage, so expected to be $0 | The Workers Paid plan ($5), plus memory beyond 25 GiB-hours if the instance stays awake long after each question | Roughly $1 to $4 for one small shared machine that stops when idle |
+| Streaming | Supported without configuration; request timeout 5 minutes by default, up to 60 | Through the Worker that owns the container | Supported |
+| Cold start | Not checked | "Often 1 to 3 seconds", per the FAQ | Not checked |
+| Reachable from the internet | Yes, at its own URL; the shared secret is what protects it | No: only the Worker can reach it. The shared secret becomes a second lock, not the only one | Yes, at its own URL |
+| New account for the owner | Google Cloud, with a billing account | None; a plan upgrade | Fly.io |
+
+Not verified: whether Cloud Run's included usage applies in full in the Jakarta region; overage rates on Cloudflare Containers; cold-start times on Cloud Run and Fly.io with this image. None of the three has a hard spending cap in what was read; Fly.io says so outright. The cap that matters stays at the model provider.
+
+**Proposed: Cloud Run.** It is the only one expected to cost nothing at this volume, it is the most mature, and the service needs nothing from it beyond running a container.
+
+**The case for Cloudflare Containers:** the service would not be on the internet at all, which is a real security gain, and everything would be with one vendor the owner already uses. Against it: open beta, and a fixed $5 a month for a demo.
+
+The service itself does not depend on the choice: it is a container that reads its configuration from the environment.
 
 ## 13. Not decided here
 
