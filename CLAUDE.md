@@ -5,15 +5,21 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 ## Commands
 
 - `uv sync` — install dependencies
+- `uv run --env-file .env python -m agent "question" [--steps] [--json] [--no-domain-notes] [--no-describe]` — ask a question; needs `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (see `.env.example`) and the warehouse file (`PHARMACY_DUCKDB_PATH`, default `../pharmacy-warehouse/data/pharmacy.duckdb`); writes a trace to `runs/`
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 
 ## Structure
 
 - `agent/guard.py` — the only way to query the warehouse: `Warehouse(path).run(sql)` validates, runs read-only, caps rows, times out
+- `agent/loop.py` — `run_agent`: the whole think, act, observe loop, its caps and stop reasons
+- `agent/tools.py` — tool definitions and handlers (`list_tables`, `describe_table`, `run_sql`; `answer` is handled by the loop)
+- `agent/llm.py` — `LLMClient` interface and the OpenAI-compatible HTTP client (ADR 0003); no vendor SDK
+- `agent/prompts.py` — system prompt layers; `DOMAIN_NOTES` must only state what was checked against the data
+- `agent/schema.py`, `agent/usage.py`, `agent/trace.py`, `agent/__main__.py` — schema card rendering, token and cost accounting, JSONL traces, CLI
 - `scripts/build_schema_card.py` — builds the schema card
 - `schema/marts.json` — generated; do not edit by hand
-- `tests/` — pytest; `test_guard.py` holds the adversarial list (add a case for every new way around the guard)
+- `tests/` — pytest; `test_guard.py` holds the adversarial list (add a case for every new way around the guard); `fakes.py` is the scripted model used instead of a provider
 - `docs/` — spec, ADRs, roadmap
 
 ## Principles

@@ -2,10 +2,31 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Phase 2: tools, agent loop, provider-neutral client, CLI, traces | [spec §4](docs/specs/text-to-sql-agent.md#4-tools), [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Decision: provider-neutral LLM interface | [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Phase 2: the agent
+
+### Added
+
+- `agent/loop.py`: `run_agent`, the hand-written think, act, observe loop, with a tool-call cap, a turn limit, a token budget and six stop reasons. The final answer is an `answer` tool call that is validated in code and whose SQL must run through the guard.
+- `agent/tools.py`: `list_tables`, `describe_table` (with the distinct values of low-cardinality text columns) and `run_sql` (JSON results cut to fit, errors returned as results).
+- `agent/llm.py`: the `LLMClient` interface and an OpenAI-compatible HTTP client configured by `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`, with retries and backoff. New dependency: `httpx`.
+- `agent/prompts.py`: the system prompt in layers (role, schema card, domain notes, glossary). The domain notes were checked against the warehouse: the central warehouse is `branch_type = 'warehouse'`, `member_key = '-1'` is the non-member row, sales cover 2025.
+- `agent/schema.py`, `agent/usage.py`, `agent/trace.py`: schema card rendering, token and cost accounting from configured prices, one JSONL trace per run (format version 1).
+- `python -m agent "question"`: the CLI, with `--steps`, `--json` and the variant switches `--no-domain-notes` and `--no-describe`. `.env.example` lists the settings.
+- 85 new tests (182 in total), all without network: the loop against a scripted model, the client against a mock HTTP transport, tools, prompts, traces and the CLI.
+
+### Changed
+
+- Spec §4 records the implementation; roadmap: phase 2 done. `README.md` and `CLAUDE.md` show how to run the agent.
+
+### Not verified
+
+- No real provider has been called. The loop and tools were exercised on the real warehouse file with a scripted model only.
 
 ## 2026-12-21 — Provider-neutral LLM interface
 

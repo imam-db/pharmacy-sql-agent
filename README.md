@@ -2,7 +2,7 @@
 
 A text-to-SQL agent over the star schema of [pharmacy-warehouse](https://github.com/imam-db/pharmacy-warehouse): ask a business question in plain language, get the answer, the SQL behind it, and what it cost.
 
-**Status: phase 1 of 5.** The SQL guard and the schema card exist and are tested; the agent itself is not written yet. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
+**Status: phase 2 of 5.** The agent runs end to end (guarded SQL, tools, loop, CLI, traces) and is tested with a scripted model. It has not been run against a real provider yet, and there are no evaluation results. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
 
 What it is meant to show:
 
@@ -10,5 +10,16 @@ What it is meant to show:
 - guardrails in code: read-only, one `SELECT`, row cap, timeout, step cap
 - an evaluation set with gold SQL and a held-out split
 - measured accuracy, cost and latency, compared across variants
+
+## Run it
+
+```bash
+uv sync
+cp .env.example .env    # then set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+uv run --env-file .env python -m agent "Which branch sold the most in March 2025?" --steps
+uv run pytest          # no key or warehouse file needed
+```
+
+Any provider with an OpenAI-compatible Chat Completions endpoint works ([ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md)). The warehouse file is built in [pharmacy-warehouse](https://github.com/imam-db/pharmacy-warehouse) and found at `../pharmacy-warehouse/data/pharmacy.duckdb` or `PHARMACY_DUCKDB_PATH`.
 
 Docs: [document map](docs/README.md) · [decisions](docs/adr/README.md) · [changelog](CHANGELOG.md)

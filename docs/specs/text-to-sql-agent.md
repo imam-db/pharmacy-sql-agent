@@ -68,7 +68,8 @@ agent/
   guard.py         SQL validation and the read-only connection
   schema.py        loads schema/marts.json, renders the schema card
   prompts.py       system prompt and domain notes
-  usage.py         token, cost and latency accounting
+  usage.py         token and cost accounting
+  trace.py         writes one JSONL trace per run
 evals/
   questions.yml    the evaluation set
   run.py           python -m evals.run
@@ -92,6 +93,21 @@ tests/             pytest, no network
 Errors go back to the model as tool results so it can correct itself. The loop stops when the model answers without a tool call, or when a cap is hit (§6).
 
 The final answer is structured, requested as a last tool call (`answer`) and validated in code, because the provider-neutral interface cannot rely on a vendor's schema enforcement: `answer` (text), `sql` (the one query the answer rests on), `assumptions` (list, e.g. "voided sales excluded"), and `cannot_answer` with a reason when the warehouse does not hold the data. The scorer reads `sql` and `cannot_answer`.
+
+### Implementation (phase 2)
+
+- **The loop** (`agent/loop.py`, one function, `run_agent`): the message list is the agent's only memory and lasts one question. Each turn the model either calls tools or stops; every tool call gets a result message, errors included, so the model can correct itself. This is the think, act, observe cycle (the ReAct pattern) written out by hand.
+- **Stop reasons**: `answered`, `cannot_answer`, `step_cap`, `token_budget`, `no_answer` (the model replied with text twice instead of calling `answer`; it is reminded once) and `llm_error`. All but the first two count as failures in the evaluation.
+- **Caps**: after 8 tool calls, further calls are refused with a message telling the model to answer; a second refused turn ends the run. A hard limit of `max_tool_calls + 4` turns stops a model that keeps sending invalid answers. The token budget (150,000 input + output tokens per question by default) is checked before every request.
+- **The final answer** is the `answer` tool call: `answer` text, `sql`, `assumptions`, `cannot_answer`. It is validated in code, and the SQL is run through the guard before the answer is accepted, so an accepted answer always rests on a query that works. `answer` must be called alone, after the model has seen its results.
+- **`describe_table`** adds the distinct values of text columns with at most 20 of them (read once per table), on top of the closed value lists from the schema card. That is how the model learns that drug classes are `bebas`, `keras` and so on before filtering.
+- **`run_sql` results** are JSON with numbers as numbers and dates as ISO strings. A result is cut to the row cap and then to 20,000 characters, by halving the rows shown; `row_count` always states the true number.
+- **Variants A, B and D** are switches on the prompt and the toolbox (`--no-domain-notes`, `--no-describe`); with `describe_table` off, the full schema goes into the prompt instead. Variant E's glossary is a parameter of the prompt builder, unused until phase 4.
+- **The system prompt** is about 8,200 characters with key columns only and about 11,500 with every column.
+- **The client** (`agent/llm.py`) retries 408, 409, 429 and 5xx responses and connection errors with exponential backoff, honours `Retry-After`, does not retry other 4xx responses, and treats missing usage fields as zero.
+- **Traces** (`agent/trace.py`): one JSONL file per run in `runs/`; the format is documented in that module.
+
+**Not yet verified**: the loop has only been run against a scripted model. No real provider has been called, so the prompt wording, the tool descriptions and the client's handling of one provider's quirks are untested until a key is configured.
 
 ## 5. Grounding
 
@@ -288,7 +304,7 @@ What the page shows:
 
 How it is fed, the same way pharmacy-warehouse feeds warehouse.vvizh.com:
 
-- every agent run writes a trace (`runs/*.jsonl`, git-ignored): one line per step with tool, input, result or error, tokens and timing. The trace format is defined in phase 2, because the loop writes it
+- every agent run writes a trace (`runs/*.jsonl`, git-ignored): one line per turn with the tool calls, their inputs, results or errors, tokens and timing. The format (version 1) is documented in `agent/trace.py`
 - `scripts/export_site.py` turns the latest evaluation reports and the chosen traces into `export/agent.json` (a versioned contract, like the warehouse's `case.json`). The file is generated and committed; it is not edited by hand
 - recorded runs are replayed from the file. The page makes no LLM call and runs no SQL
 
