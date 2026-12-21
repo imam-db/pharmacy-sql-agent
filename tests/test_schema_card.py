@@ -126,3 +126,23 @@ def test_committed_card_references_resolve(card):
     # Every fact joins to at least one dimension.
     facts = {t["name"] for t in card["tables"] if t["kind"] == "fact"}
     assert facts == {table for table, _, _ in references}
+
+
+def test_strip_documentation_keeps_only_names_and_types():
+    from agent.prompts import build_system_prompt
+    from agent.schema import load_card, strip_documentation
+
+    full = load_card()
+    bare = strip_documentation(full)
+    assert [t["name"] for t in bare["tables"]] == [t["name"] for t in full["tables"]]
+    for before, after in zip(full["tables"], bare["tables"]):
+        assert set(after) == {"name", "kind", "description", "columns"}
+        assert [(c["name"], c["type"]) for c in after["columns"]] == [(c["name"], c["type"]) for c in before["columns"]]
+        assert all(set(c) == {"name", "type", "description"} and not c["description"] for c in after["columns"])
+    assert full["tables"][0].get("meta")  # the original card is not changed
+
+    for detail in ("keys", "full"):
+        prompt = build_system_prompt(bare, domain_notes=False, detail=detail)
+        for word in ("Grain", "SCD", "snapshot,", "->", "one of:", "at the time of", "not is_voided"):
+            assert word not in prompt.split("Schema:")[1], (detail, word)
+    assert "is_voided" in build_system_prompt(bare, domain_notes=False, detail="full")

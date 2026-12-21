@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Variants F and G: the schema card without the dbt documentation | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard set, dev split, variants A, B, D, three runs each | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard question set: 28 questions, `--set hard` | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Held-out split, variants A, B, D, three runs each: 19/19 everywhere | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -15,6 +16,22 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Variants F and G
+
+### Added
+
+- `agent.schema.strip_documentation` and the variant setting `documentation: false`: the schema card keeps table names, column names and types only.
+- `evals/variants/F.yml` (no documentation, no notes) and `G.yml` (no documentation, with notes). One new test (241 in total).
+- Twelve reports in `evals/results/`: F scores 28, 29, 28 of 31 on the main dev split and 12, 13, 11 of 14 on the hard one; G scores 31, 30, 31 and 14, 14, 14.
+
+### Changed
+
+- `render_card` no longer prints an empty line for a table without a summary.
+
+### Found
+
+- Without documentation and notes the agent works out the SCD2 structure from the data but reaches the 8-tool-call limit before answering, and then declines to guess. The domain notes alone make up for the missing documentation.
 
 ## 2026-12-21 — Hard set, dev split
 

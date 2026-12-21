@@ -7,6 +7,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `uv sync` — install dependencies
 - `uv run --env-file .env python -m agent "question" [--steps] [--json] [--no-domain-notes] [--no-describe]` — ask a question; needs `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (see `.env.example`) and the warehouse file (`PHARMACY_DUCKDB_PATH`, default `../pharmacy-warehouse/data/pharmacy.duckdb`); writes a trace to `runs/`
 - `uv run --env-file .env python -m evals.run --variant B [--split dev|test|all] [--ids ...] [--limit N] [--max-tokens N] [--max-cost X]` — run the evaluation (dev split by default; costs money); report in `evals/results/`, traces in `runs/`
+- Variants: A schema card, B plus domain notes, C smaller model, D no `describe_table`, F no dbt documentation in the card, G is F plus domain notes (E, the glossary, is not written yet)
 - `--set hard` selects the harder set (`evals/questions_hard.yml`); the default is `main` (`evals/questions.yml`). The `test` split of the main set has been run and reported: do not tune against it.
 - `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)

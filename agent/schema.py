@@ -17,6 +17,24 @@ def load_card(path: str | Path = CARD_PATH) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def strip_documentation(card: dict[str, Any]) -> dict[str, Any]:
+    """The card as an undocumented warehouse would give it: table names, column names, types.
+
+    Drops everything that comes from the dbt project: table kind and grain, descriptions,
+    foreign-key targets and accepted values. Used by evaluation variants F and G.
+    """
+    tables = [
+        {
+            "name": table["name"],
+            "kind": "table",
+            "description": "",
+            "columns": [{"name": c["name"], "type": c["type"], "description": ""} for c in table["columns"]],
+        }
+        for table in card["tables"]
+    ]
+    return {**card, "tables": tables}
+
+
 def find_table(card: dict[str, Any], name: str) -> dict[str, Any] | None:
     wanted = name.strip().lower().removeprefix(f"{card['schema']}.")
     return next((table for table in card["tables"] if table["name"] == wanted), None)
@@ -63,7 +81,9 @@ def render_card(card: dict[str, Any], *, detail: str = "keys") -> str:
         raise ValueError(f"detail must be 'keys' or 'full', not {detail!r}")
     blocks = []
     for table in card["tables"]:
-        lines = [f"{card['schema']}.{table['name']} ({table_kind(table)})", f"  {table_summary(table)}"]
+        lines = [f"{card['schema']}.{table['name']} ({table_kind(table)})"]
+        if table_summary(table):
+            lines.append(f"  {table_summary(table)}")
         columns = table["columns"] if detail == "full" else [c for c in table["columns"] if is_key_column(c)]
         lines.extend(f"  - {render_column(column)}" for column in columns)
         if detail == "keys":

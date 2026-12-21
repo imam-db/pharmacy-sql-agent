@@ -27,7 +27,7 @@ from agent.guard import GuardError, QueryError, Warehouse
 from agent.llm import LLMClient, LLMError, OpenAICompatClient
 from agent.loop import MAX_TOOL_CALLS, TOKEN_BUDGET, RunResult, run_agent
 from agent.prompts import build_system_prompt
-from agent.schema import CARD_PATH, load_card
+from agent.schema import CARD_PATH, load_card, strip_documentation
 from agent.tools import ToolBox
 from agent.trace import write_trace
 from agent.usage import Prices, Usage
@@ -47,6 +47,7 @@ class Variant:
     description: str = ""
     domain_notes: bool = True
     describe_table: bool = True
+    documentation: bool = True  # false: the schema card keeps only table names, column names and types
     glossary: str | None = None  # path to a glossary file, relative to the repo root
     model: str | None = None  # literal model name; otherwise read from `model_env`
     model_env: str = "LLM_MODEL"
@@ -141,8 +142,10 @@ def run_eval(
 ) -> EvalRun:
     result = EvalRun()
     spent = Usage()
-    settings = {"variant": variant.name, "domain_notes": variant.domain_notes, "describe_table": variant.describe_table,
+    settings = {"variant": variant.name, "domain_notes": variant.domain_notes, "describe_table": variant.describe_table, "documentation": variant.documentation,
                 "glossary": bool(glossary_text), "warehouse_commit": card["warehouse"]["commit"]}
+    if not variant.documentation:
+        card = strip_documentation(card)
     with Warehouse(db_path) as warehouse, Warehouse(db_path, max_rows=SCORING_MAX_ROWS, timeout=60.0) as scoring:
         toolbox = ToolBox(warehouse, card, describe=variant.describe_table)
         system_prompt = build_system_prompt(

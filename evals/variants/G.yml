@@ -1,0 +1,9 @@
+# Variant G. Not in the original spec: added when variants A, B and D could not be told apart.
+# `documentation: false` strips the schema card to names and types (agent.schema.strip_documentation).
+# describe_table still lists the distinct values of short text columns: that is data, not documentation.
+name: G
+description: "F plus domain notes: can hand-written notes stand in for the warehouse documentation?"
+domain_notes: true
+describe_table: true
+documentation: false
+glossary: null

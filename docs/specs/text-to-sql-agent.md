@@ -406,7 +406,25 @@ Model `deepseek-v4.1-flash-1017`, temperature 0, 2026-12-21. Nothing was changed
 - **This set does not separate the variants on accuracy either.** With this model, a 12-table warehouse and its dbt descriptions, questions of this kind are close to solved. That is a finding about the task, not only about the agent: the documentation the warehouse already had does most of the work.
 - No prompt change was made from these failures.
 
-What could still be learned: a smaller model (variant C), a variant without the dbt descriptions, and questions written by someone who has not seen the schema.
+What could still be learned: a smaller model (variant C), a variant without the dbt descriptions (done below), and questions written by someone who has not seen the schema.
+
+### Variants F and G: the warehouse without its documentation
+
+Added 2026-12-21. `documentation: false` strips the schema card to table names, column names and types (`agent.schema.strip_documentation`): no table kind or grain, no descriptions, no foreign-key targets, no accepted values. `describe_table` still lists the distinct values of short text columns, which is data. F has no domain notes; G has them. Same model, temperature 0, dev splits, three runs each. Reports: `evals/results/*-F-*` and `*-G-*`.
+
+| Variant | Documentation | Domain notes | Main set, dev (of 31) | Hard set, dev (of 14) | Mean tool calls, main / hard |
+| --- | --- | --- | --- | --- | --- |
+| F | no | no | 28, 29, 28 | 12, 13, 11 | 4.9 / 6.1 |
+| A | yes | no | 30, 30, 29 | 13, 13, 12 | 4.3 / 5.5 |
+| G | no | yes | 31, 30, 31 | 14, 14, 14 | 3.9 / 5.0 |
+| B | yes | yes | 31, 31, 31 | 14, 13, 14 | 3.6 / 4.8 |
+
+- **Without documentation or notes the agent loses one to two more questions per run**, and they are the slowly-changing-dimension ones (`scd2-03` and `scd2-04` in all three runs, `hard-scd2-04` in two).
+- **It does not get them wrong: it runs out of steps.** The traces show the model working out the structure from the data (221 product rows for 134 products, version windows that contain every sale, voided lines) and reaching the limit of 8 tool calls just before the final query. It then says it has no verified figure instead of guessing. So what the documentation buys is exploration the agent does not have to do: 0.6 fewer tool calls per question on average, and the difference between finishing and not finishing on the hardest ones.
+- **The domain notes replace the documentation completely here**: G equals B. Seven short rules written by hand are worth as much to this model as the dbt descriptions. The reverse does not hold: documentation without notes (A) still reads "last month" as the wrong month.
+- The F failures on "last month" (`time-01`, `hard-snapshot-01`) are the same as A's: that rule exists only in the notes.
+
+Limits: one model; three runs per cell; differences of one question are within run-to-run variation, and only the scd2 failures and the "last month" failures repeat in every run. A higher step limit would probably let F finish the scd2 questions at a higher cost; that was not tried.
 
 ## 8. Variants to compare
 
