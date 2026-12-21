@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Docs: the demo is live; first real question answered end to end from the owner's browser. Turnstile does not pass in an automated browser, so this check is done by hand | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | `preview_urls: false`: per-version URLs would keep an open version reachable after the kill switch is closed | [spec §4.3](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Demo opened: `DEMO_OPEN` is `true`. Merging this deploys it | [spec §10](docs/specs/live-demo.md) |
 | 2026-12-21 | – | First deploy: the repo is connected to Workers Builds (pushes to `main` now deploy); Worker live at `https://pharmacy-sql-agent-demo.imam0067.workers.dev` with the demo closed; image built. Container not started yet | [spec §10](docs/specs/live-demo.md) |
