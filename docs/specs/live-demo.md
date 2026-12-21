@@ -1,6 +1,6 @@
 # Spec: a live demo, "ask the warehouse"
 
-Status: **In progress: the service, the image definition and the front door are written and tested locally; nothing is deployed** · Host: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)) · Decisions still open: §12, items 4 to 6, and publishing the marts file · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
+Status: **In progress: the service, the image definition and the front door are written and tested locally; nothing is deployed** · Host: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)) · Decisions still open: §12, items 4 to 6 · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
 
 ## 1. Goal
 
@@ -177,7 +177,7 @@ There are no prices in this repo: the evaluation never recorded cost. So this is
 | Step | Scope | Repo |
 | --- | --- | --- |
 | 0 | Owner's decisions (§12). ADRs: here, that this repo now hosts a service (it changes ADR 0004's "this repo's part ends at the export"); in vvizh-warehouse, JavaScript and a service call on one page; in pharmacy-warehouse, publishing row-level marts. Confirm the host's limits and prices | all three |
-| 1 | Marts-only DuckDB artefact as a release asset with a checksum. **Script written and the file built locally (46.7 MB, 12 tables); all 50 gold queries run on it. Not published** | pharmacy-warehouse |
+| 1 | Marts-only DuckDB artefact as a release asset with a checksum. **Script written and the file built locally (46.7 MB, 12 tables); all 50 gold queries run on it. Published 2026-12-21 as release [`marts-v1`](https://github.com/imam-db/pharmacy-warehouse/releases/tag/marts-v1); the download matches the checksum in the `Dockerfile`** | pharmacy-warehouse |
 | 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model. **Done.** One real question was run through the local service on 2026-12-21: one tool call, an answer with SQL and assumptions, 8,845 tokens, 7.0 seconds | pharmacy-sql-agent |
 | 3 | Container image and deploy to the chosen host, key as a secret, not yet reachable from the page. **`Dockerfile` written, not built** (no Docker on the owner's laptop; Workers Builds builds it). Not deployed | pharmacy-sql-agent |
 | 4 | Front door Worker: challenge, limits, budget, kill switch, tests. **Written; logic tested in Node; configuration validated by Wrangler. Not deployed** | pharmacy-sql-agent |

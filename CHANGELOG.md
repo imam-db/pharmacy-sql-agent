@@ -39,7 +39,7 @@
 ### Not done
 
 - Nothing is deployed and the image was never built: the owner's laptop has no Docker, so the first build is on Workers Builds. Starting the container and streaming through the Durable Object are untested until then.
-- The marts file the image downloads is not published yet (pharmacy-warehouse, the owner's decision).
+- The marts file the image downloads was published the same day as pharmacy-warehouse release [`marts-v1`](https://github.com/imam-db/pharmacy-warehouse/releases/tag/marts-v1); the public download matches the pinned checksum.
 
 ## 2026-12-21 — Demo service
 
