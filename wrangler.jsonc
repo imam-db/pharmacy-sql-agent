@@ -7,8 +7,8 @@
   "workers_dev": true,
   "observability": { "enabled": true },
   "vars": {
-    // The kill switch: anything but "true" closes the demo. Closed until the owner opens it.
-    "DEMO_OPEN": "false",
+    // The kill switch: anything but "true" closes the demo. Opened by the owner on 2026-12-21.
+    "DEMO_OPEN": "true",
     "ALLOWED_ORIGIN": "https://warehouse.vvizh.com",
     "PER_VISITOR_PER_DAY": "5",
     "TOTAL_PER_DAY": "100"

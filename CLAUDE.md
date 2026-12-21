@@ -12,7 +12,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
 - `uv run python scripts/export_site.py` — rebuild `export/agent.json` from the committed reports (no model call, no database); a test fails if the committed file is stale
 - `uv run --env-file .env python -m service --local` — the demo service on 127.0.0.1:8080 (`PORT` to change), no shared secret; `POST /ask` streams the agent's steps. A real question spends money. Deployed, it needs `DEMO_SHARED_SECRET` (spec `docs/specs/live-demo.md`, ADR 0005)
-- `npm test`, `npm run typecheck` — the front door Worker (`frontdoor/`); needs `npm ci` once. `npx wrangler deploy` builds the image and deploys: it needs Docker, costs money once open, and is asked first
+- `npm test`, `npm run typecheck` — the front door Worker (`frontdoor/`); needs `npm ci` once. the repo is connected to Workers Builds, so **every push to `main` builds the image and deploys the Worker**; `DEMO_OPEN` in `wrangler.jsonc` is the kill switch, and changing it is asked first
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 
