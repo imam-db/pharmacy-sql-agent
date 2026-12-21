@@ -347,6 +347,26 @@ Same model and temperature, 2026-12-21. Reports: `evals/results/20261221T08*-D-d
 - **Correction to the note above**: D does not remove the warehouse documentation. It moves the same dbt descriptions from the tool into the prompt. No variant measures the agent without that documentation, so "what the documentation is worth" is still unmeasured. A variant with names and types only would measure it.
 - **The dev split no longer separates the variants with this model**: A, B and D all score 29 to 31 of 31. The remaining ways to learn something are the held-out split, a smaller model (variant C) and harder questions.
 
+### Held-out split: variants A, B and D, three runs each
+
+Model `deepseek-v4.1-flash-1017`, temperature 0, 2026-12-21. The prompt, scorer and questions were frozen at commit `f9c0482` before these runs. Reports: `evals/results/20261221T09*-test.md` and `20261221T085*-test.md`.
+
+| Variant | Run 1 | Run 2 | Run 3 | Business-term questions | Mean tool calls | Tokens per question | Latency p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A: schema card only | 19/19 | 19/19 | 19/19 | 4/4 | 4.2 | about 14,500 | 10.8 to 12.0 s |
+| B: A plus domain notes | 19/19 | 19/19 | 19/19 | 4/4 | 3.3 | about 14,900 | 8.9 to 10.2 s |
+| D: B without `describe_table` | 19/19 | 19/19 | 19/19 | 4/4 | 2.8 | about 14,000 | 9.4 to 9.9 s |
+
+How to read this:
+
+- **The agent answers every held-out question, in every run, in every variant.** These questions were never used to change the prompt, the scorer or the questions.
+- **The evaluation has hit its ceiling and cannot rank the variants on accuracy.** 19 of 19 on 19 questions says the true accuracy on questions like these is high, not that it is 100%: with no failures in 19, a 95% interval still reaches down to about 85%. The variants differ only in cost: D needs a third fewer tool calls than A.
+- **The grading was checked for leniency after seeing the result**: each answer was scored against the gold result of every other held-out question and none was accepted, no answer was an empty result, and both unanswerable questions were refused. Together with the trap check in phase 3 (ten plausible wrong queries, all marked wrong), a lenient scorer is unlikely to be the reason.
+- **The held-out questions are easier than the dev ones in one known way**: none uses a relative date ("last month"), the one question variant A fails on dev.
+- **Same author, same style**: the questions were written by the person who wrote the domain notes, they name things much as the schema does, and the warehouse is small (12 tables) and well documented. Real users phrase things worse.
+
+What would make the evaluation informative again: harder questions written without looking at the schema (multi-step, vaguer wording, more relative dates), a smaller model (variant C), and a variant with column names and types only. The held-out split is now used: new hard questions need a new held-out set.
+
 ## 8. Variants to compare
 
 | Variant | Purpose |

@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Held-out split, variants A, B, D, three runs each: 19/19 everywhere | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variant D, three dev runs: 31, 30, 31 of 31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variants A and B, three dev runs each at temperature 0; reports record the temperature | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Second dev run; scorer accepts a date key for a date; one question reworded | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T060447Z-B-dev.md) |
@@ -12,6 +13,18 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Held-out split
+
+### Added
+
+- Nine reports in `evals/results/` (`*-A-test`, `*-B-test`, `*-D-test`): 19 of 19 in every run of every variant, at temperature 0 with `deepseek-v4.1-flash-1017`. Prompt, scorer and questions were frozen at `f9c0482`.
+
+### Found
+
+- The evaluation is at its ceiling: it shows the agent works on questions of this kind and cannot rank the variants on accuracy. They differ in tool calls only (A 4.2, B 3.3, D 2.8 per question).
+- Leniency check after the fact: no answer is accepted against another question's gold result, none is empty, both unanswerable questions were refused.
+- The held-out split is now used; harder questions will need a new one.
 
 ## 2026-12-21 — Variant D, three runs
 
