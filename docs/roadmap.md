@@ -7,7 +7,7 @@ Technical detail: [specs/text-to-sql-agent.md](specs/text-to-sql-agent.md).
 | 0 | Repo and documentation foundation: spec, first ADRs, roadmap | Done (spec is a draft, not yet reviewed) |
 | 1 | SQL guard, read-only connection, schema card script, tests | Done (tests pass locally; CI not yet run, the repo has no remote) |
 | 2 | Tools, agent loop, CLI, fake-client tests | Done with a scripted model; not yet run against a real provider |
-| 3 | Evaluation set, scorer, runner | Not started |
+| 3 | Evaluation set, scorer, runner | Done: 50 questions with verified gold SQL; no evaluation run against a real model yet |
 | 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | Not started |
 | 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | Not started |
 

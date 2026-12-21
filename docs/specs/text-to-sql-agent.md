@@ -214,7 +214,9 @@ Enforced in `guard.py`; the prompt only explains them.
 `agent/guard.py`, checked against DuckDB 2.0.1:
 
 - The statement is split with `duckdb.extract_statements` and its type must be `SELECT`. Its parse tree (`json_serialize_sql`) is then walked: every table reference must be in `marts` or the information schema, or be a marts table or a CTE when it has no schema; `SHOW`, `DESCRIBE` and `SUMMARIZE` are refused; table functions are refused except `range`, `generate_series` and `unnest`. Checking the tree instead of the text is what makes quoting, upper case, comments and subqueries irrelevant.
-- The connection sets `enable_external_access = false`, `python_enable_replacements = false`, `schema = 'marts'` and then `lock_configuration = true`.
+- The connection sets `enable_external_access = false`, `python_enable_replacements = false`, `TimeZone = 'Asia/Jakarta'` and then `lock_configuration = true`, all as global settings, and `schema = 'marts'` for the session. It then reads the settings back and refuses to be used if any is not as expected.
+- **DuckDB keeps one database instance per file in a process**, and the lock belongs to the instance. A second connection to the same file (the evaluation runner opens one for the agent and one for scoring) inherits the lock-down instead of applying it. The first version tried to apply it again and failed; a test now opens two connections.
+- **Time zone**: the pharmacy runs on Jakarta time, and casting a timestamp to a date depends on the session time zone, so it is pinned. Reading timestamps in Python needs the `tzdata` package on Windows.
 - **The lock does not cover the search path**: a session can still run `set schema = 'raw'` afterwards. The statement check is therefore the control for other schemas, not the connection. A test pins this behaviour so a DuckDB upgrade that changes it is noticed.
 - A `PIVOT` statement is not a `SELECT` to DuckDB and is refused; conditional aggregation does the same job.
 - The timeout is a timer that calls `interrupt()` on the connection. The connection stays usable afterwards.
@@ -236,15 +238,16 @@ Enforced in `guard.py`; the prompt only explains them.
 | `unanswerable` | data the warehouse does not have (competitor prices, doctor names, 2024) | 4 |
 | `ambiguous` | needs a stated assumption ("best branch") | 3 |
 
-Each entry: `id`, `question`, `category`, `gold_sql`, `compare` (`set`, `ordered` or `scalar`), `split` (`dev` or `test`), optional `tags` and optional `notes`. At least 12 questions, spread over both splits, carry the tag `business_term`: they use a business word ("margin", "walk-in sales") and name no column, so the glossary variant has something to prove. Simplified slices of the ten analyses in the warehouse repo are one source of questions; their findings are not given to the agent.
+Each entry: `id`, `question`, `category`, `gold_sql`, `compare` (`set`, `ordered`, `scalar` or `first`), `split` (`dev` or `test`), optional `tags` and optional `notes`. At least 12 questions, spread over both splits, carry the tag `business_term`: they use a business word ("margin", "walk-in sales") and name no column, so the glossary variant has something to prove. Simplified slices of the ten analyses in the warehouse repo are one source of questions; their findings are not given to the agent.
 
 **Split.** 60% `dev`, used freely while tuning prompts; 40% `test`, run only for reported numbers. Prompts and domain notes must not quote `test` questions.
 
 **Scoring.** Execution accuracy: run the agent's final SQL and the gold SQL on the same file and compare results.
 
 - column names and column order are ignored; row order matters only for `ordered`
-- numbers match within a relative tolerance of 1e-6; decimals and floats compare by value
+- numbers match within a relative tolerance of 1e-9; decimals and floats compare by value. Both results come from the same file, so only floating-point noise needs forgiving (the first draft said 1e-6, which would have accepted a yearly total missing one small sale)
 - extra columns in the agent's result are allowed when the gold columns are all present (`set` and `ordered`)
+- `scalar`: the gold result is one value and the agent's result must be one row containing it. `first`, for "which one is highest" questions: the agent's first row must contain the value, so a full ranking with the winner on top also counts
 - `unanswerable`: correct only if `cannot_answer` is set
 - `ambiguous`: scored against each accepted gold SQL; correct if any matches and an assumption is stated
 
@@ -252,7 +255,19 @@ A question is either correct or not. There is no LLM judge in the first version;
 
 **Metrics per run.** Accuracy overall, per category, per split and on the `business_term` subset; mean tool calls; share of questions with at least one SQL error and the share that recovered; input, output and cached tokens; cost per question; p50 and p95 latency.
 
-**Reports.** `evals/results/<date>-<variant>.md` and `.json`, committed. The README shows the latest comparison table.
+**Reports.** `evals/results/<time>-<variant>-<split>.md` and `.json`, committed. The README shows the latest comparison table.
+
+### Implementation (phase 3)
+
+- **The set** (`evals/questions.yml`): 50 questions, 31 `dev` and 19 `test`, every category in both splits, 13 tagged `business_term`. `evals/questions.py` loads and validates it.
+- **Gold SQL is verified three ways**: each query passes the guard against the schema card (in CI, no database); each runs on the real warehouse and returns rows (locally, skipped in CI); and `python -m evals.run --dry-run` repeats that check from the command line.
+- **The traps are real in this data**: net sales are Rp 7,919,080,365 without voided lines and Rp 7,958,332,215 with them; "Vitamin & Suplemen" sales are Rp 2.56 billion by the category at the time of sale and Rp 2.08 billion by today's category; 5,238 members bought something, while counting member keys gives 6,407.
+- **The scorer** (`evals/score.py`) matches the agent's columns to the gold columns by their values. It was checked on the real warehouse with two scripted "models": one answering with the gold SQL scores 50/50, and one answering ten questions with the plausible wrong query for each trap scores 0/10.
+- **The runner** (`evals/run.py`): `python -m evals.run --variant B [--split dev|test|all] [--ids ...] [--limit N] [--max-tokens N] [--max-cost X]`. It runs the dev split unless told otherwise, stops when a cap is reached, writes one trace per question to `runs/eval-<time>-<variant>/` and the report to `evals/results/<time>-<variant>-<split>.md` and `.json`.
+- **Variants A–D** are files in `evals/variants/`. The model comes from `LLM_MODEL` (variant C: `LLM_MODEL_SMALL`) and prices from `LLM_PRICE_*` (variant C: `LLM_SMALL_PRICE_*`), unless a variant file states them.
+- **A limit of the held-out split**: the `test` questions were written by the same author as the domain notes, right after them. The notes do not quote them (a test checks that), and they have not been changed since; but the split protects against tuning from now on, not against what the author already knew.
+
+**Not yet run**: no evaluation has been run against a real model. There are no accuracy numbers.
 
 ## 8. Variants to compare
 

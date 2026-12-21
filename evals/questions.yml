@@ -1,0 +1,581 @@
+# Evaluation set (spec §7). Gold SQL is verified against the one-year, seed-42 build of
+# pharmacy-warehouse (commit e323dbe). Rules:
+#   - `split: test` questions are held out: never quote them in prompts, domain notes,
+#     the glossary or few-shot examples, and do not tune against them.
+#   - `compare`: set (row order free), ordered, scalar (one value), or first (the winner
+#     of a ranking: the first row of the agent's result must contain the value).
+#   - `unanswerable` questions have no gold SQL: the agent must set cannot_answer.
+#   - `ambiguous` questions list every accepted reading; the agent must state an assumption.
+#   - tag `business_term`: the question uses a business word and names no column.
+
+# --- single: one table, simple filter or aggregate ---------------------------------------
+
+- id: single-01
+  category: single
+  split: dev
+  compare: scalar
+  question: How many sales lines were voided?
+  gold_sql: select count(*) from marts.fct_sales_line where is_voided
+
+- id: single-02
+  category: single
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: What were total net sales in 2025, in rupiah?
+  gold_sql: select sum(net_amount) from marts.fct_sales_line where not is_voided
+
+- id: single-03
+  category: single
+  split: dev
+  compare: scalar
+  question: How many purchase order lines were cancelled?
+  gold_sql: select count(*) from marts.fct_purchase_order_line where po_status = 'cancelled'
+
+- id: single-04
+  category: single
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: How many batches arrived short-dated?
+  gold_sql: select count(*) from marts.dim_batch where is_short_dated
+
+- id: single-05
+  category: single
+  split: dev
+  compare: scalar
+  question: What is the largest net amount of a single sales line that was not voided?
+  gold_sql: select max(net_amount) from marts.fct_sales_line where not is_voided
+
+- id: single-06
+  category: single
+  split: test
+  compare: scalar
+  question: How many units were sold in total, leaving out voided sales?
+  gold_sql: select sum(qty) from marts.fct_sales_line where not is_voided
+
+- id: single-07
+  category: single
+  split: test
+  compare: scalar
+  question: How many stock adjustments were recorded for damaged goods?
+  gold_sql: >
+    select count(*) from marts.fct_stock_movement
+    where movement_type = 'adjustment' and adjustment_reason = 'damaged'
+
+- id: single-08
+  category: single
+  split: test
+  compare: scalar
+  question: How many public holidays were there in 2025?
+  gold_sql: select count(*) from marts.dim_date where is_public_holiday and year = 2025
+
+# --- join: a fact and one to three dimensions ----------------------------------------------
+
+- id: join-01
+  category: join
+  split: dev
+  compare: set
+  tags: [business_term]
+  question: "Net sales per pharmacy in 2025: branch code and net sales."
+  gold_sql: >
+    select b.branch_code, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_branch as b on f.branch_key = b.branch_key
+    where not f.is_voided
+    group by b.branch_code
+
+- id: join-02
+  category: join
+  split: dev
+  compare: set
+  tags: [business_term]
+  question: "Net sales by payment method in 2025: payment method and net sales."
+  gold_sql: >
+    select p.payment_method, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_sale_profile as p on f.sale_profile_key = p.sale_profile_key
+    where not f.is_voided
+    group by p.payment_method
+
+- id: join-03
+  category: join
+  split: dev
+  compare: scalar
+  question: How many sales transactions (whole transactions, not lines) were paid by QRIS, leaving out voided ones?
+  gold_sql: >
+    select count(distinct f.sale_id)
+    from marts.fct_sales_line as f
+    join marts.dim_sale_profile as p on f.sale_profile_key = p.sale_profile_key
+    where p.payment_method = 'qris' and not f.is_voided
+
+- id: join-04
+  category: join
+  split: dev
+  compare: set
+  tags: [business_term]
+  question: "Gross margin by city in 2025: city and total gross margin."
+  gold_sql: >
+    select b.city_name, sum(f.gross_margin_amount) as gross_margin
+    from marts.fct_sales_line as f
+    join marts.dim_branch as b on f.branch_key = b.branch_key
+    where not f.is_voided
+    group by b.city_name
+
+- id: join-05
+  category: join
+  split: dev
+  compare: set
+  question: "Units written off as expired, per supplier: supplier code and units as a positive number."
+  gold_sql: >
+    select s.supplier_code, -sum(m.qty) as units_expired
+    from marts.fct_stock_movement as m
+    join marts.dim_supplier as s on m.supplier_key = s.supplier_key
+    where m.movement_type = 'adjustment' and m.adjustment_reason = 'expired'
+    group by s.supplier_code
+
+- id: join-06
+  category: join
+  split: dev
+  compare: first
+  question: Which pharmacy had the most prescription sales lines, leaving out voided ones? Give the branch code.
+  gold_sql: >
+    select b.branch_code
+    from marts.fct_sales_line as f
+    join marts.dim_sale_profile as p on f.sale_profile_key = p.sale_profile_key
+    join marts.dim_branch as b on f.branch_key = b.branch_key
+    where p.is_prescription and not f.is_voided
+    group by b.branch_code
+    order by count(*) desc, b.branch_code
+    limit 1
+
+- id: join-07
+  category: join
+  split: test
+  compare: set
+  tags: [business_term]
+  question: "Net sales on weekends against weekdays in 2025: whether it is a weekend, and net sales."
+  gold_sql: >
+    select d.is_weekend, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_date as d on f.date_key = d.date_key
+    where not f.is_voided
+    group by d.is_weekend
+
+- id: join-08
+  category: join
+  split: test
+  compare: set
+  question: "Sales lines per hour of the day at branch JKT-01, leaving out voided ones: hour and number of lines."
+  gold_sql: >
+    select f.sold_hour, count(*) as lines
+    from marts.fct_sales_line as f
+    join marts.dim_branch as b on f.branch_key = b.branch_key
+    where b.branch_code = 'JKT-01' and not f.is_voided
+    group by f.sold_hour
+
+- id: join-09
+  category: join
+  split: test
+  compare: set
+  question: "Value of goods received from each supplier: supplier code and total value at cost."
+  gold_sql: >
+    select s.supplier_code, sum(m.stock_value) as received_value
+    from marts.fct_stock_movement as m
+    join marts.dim_supplier as s on m.supplier_key = s.supplier_key
+    where m.movement_type = 'receipt'
+    group by s.supplier_code
+
+- id: join-10
+  category: join
+  split: test
+  compare: set
+  tags: [business_term]
+  question: "Sales lines that reached the server late because a till was offline, per pharmacy, leaving out voided ones: branch code and number of lines."
+  gold_sql: >
+    select b.branch_code, count(*) as late_lines
+    from marts.fct_sales_line as f
+    join marts.dim_sale_profile as p on f.sale_profile_key = p.sale_profile_key
+    join marts.dim_branch as b on f.branch_key = b.branch_key
+    where p.is_late_sync and not f.is_voided
+    group by b.branch_code
+
+# --- scd2: historical against current attributes ---------------------------------------------
+
+- id: scd2-01
+  category: scd2
+  split: dev
+  compare: scalar
+  question: How many different products are in the catalogue?
+  gold_sql: select count(distinct product_id) from marts.dim_product
+
+- id: scd2-02
+  category: scd2
+  split: dev
+  compare: scalar
+  question: How many products are in the category Imunomodulator today?
+  gold_sql: >
+    select count(*) from marts.dim_product
+    where is_current and category_name = 'Imunomodulator'
+
+- id: scd2-03
+  category: scd2
+  split: dev
+  compare: scalar
+  question: What were 2025 net sales of the category "Vitamin & Suplemen", counting each sale under the category the product had when it was sold?
+  gold_sql: >
+    select sum(f.net_amount)
+    from marts.fct_sales_line as f
+    join marts.dim_product as p on f.product_key = p.product_key
+    where p.category_name = 'Vitamin & Suplemen' and not f.is_voided
+
+- id: scd2-04
+  category: scd2
+  split: dev
+  compare: scalar
+  question: What were 2025 net sales of the products that are in the category Imunomodulator today, whatever category they had when they were sold?
+  gold_sql: >
+    select sum(f.net_amount)
+    from marts.fct_sales_line as f
+    join marts.dim_product as sold on f.product_key = sold.product_key
+    join marts.dim_product as cur on sold.product_id = cur.product_id and cur.is_current
+    where cur.category_name = 'Imunomodulator' and not f.is_voided
+
+- id: scd2-05
+  category: scd2
+  split: dev
+  compare: scalar
+  question: How many members hold the gold tier today?
+  gold_sql: >
+    select count(*) from marts.dim_member
+    where is_current and is_member and member_tier = 'gold'
+
+- id: scd2-06
+  category: scd2
+  split: test
+  compare: scalar
+  question: How many different members bought something in 2025, leaving out voided sales?
+  gold_sql: >
+    select count(distinct m.member_id)
+    from marts.fct_sales_line as f
+    join marts.dim_member as m on f.member_key = m.member_key
+    where m.is_member and not f.is_voided
+
+- id: scd2-07
+  category: scd2
+  split: test
+  compare: set
+  question: "Net sales to members in 2025 by the tier the member had at the time of purchase: tier and net sales."
+  gold_sql: >
+    select m.member_tier, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_member as m on f.member_key = m.member_key
+    where m.is_member and not f.is_voided
+    group by m.member_tier
+
+- id: scd2-08
+  category: scd2
+  split: test
+  compare: scalar
+  question: How many products had their selling price changed at least once during 2025?
+  gold_sql: >
+    with versions as (
+      select product_id, unit_price, valid_from,
+             lag(unit_price) over (partition by product_id order by valid_from) as previous_price
+      from marts.dim_product
+    )
+    select count(distinct product_id) from versions
+    where previous_price is not null and unit_price <> previous_price
+      and valid_from >= timestamptz '2025-01-01 00:00:00+07'
+      and valid_from < timestamptz '2026-01-01 00:00:00+07'
+
+# --- snapshot: stock on a date, never summed across dates ----------------------------------------
+
+- id: snapshot-01
+  category: snapshot
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: What was the total stock value of the whole chain at the end of 2025?
+  gold_sql: select sum(stock_value) from marts.fct_stock_daily where snapshot_date = date '2025-12-31'
+
+- id: snapshot-02
+  category: snapshot
+  split: dev
+  compare: set
+  question: "Units on hand at each location on 30 June 2025: branch code and units."
+  gold_sql: >
+    select b.branch_code, sum(s.qty_on_hand) as units
+    from marts.fct_stock_daily as s
+    join marts.dim_branch as b on s.branch_key = b.branch_key
+    where s.snapshot_date = date '2025-06-30'
+    group by b.branch_code
+
+- id: snapshot-03
+  category: snapshot
+  split: dev
+  compare: scalar
+  question: What was the average end-of-day stock value of branch JKT-01 over March 2025?
+  gold_sql: >
+    with daily as (
+      select s.snapshot_date, sum(s.stock_value) as stock_value
+      from marts.fct_stock_daily as s
+      join marts.dim_branch as b on s.branch_key = b.branch_key
+      where b.branch_code = 'JKT-01'
+        and s.snapshot_date between date '2025-03-01' and date '2025-03-31'
+      group by s.snapshot_date
+    )
+    select avg(stock_value) from daily
+
+- id: snapshot-04
+  category: snapshot
+  split: dev
+  compare: scalar
+  question: At the end of 2025, how many batch positions (one batch at one location) had 30 days or fewer left before expiry?
+  gold_sql: >
+    select count(*) from marts.fct_stock_daily
+    where snapshot_date = date '2025-12-31' and days_to_expiry <= 30
+
+- id: snapshot-05
+  category: snapshot
+  split: test
+  compare: set
+  question: "Current stock value by supplier: supplier code and stock value."
+  gold_sql: >
+    select sup.supplier_code, sum(s.stock_value) as stock_value
+    from marts.fct_stock_daily as s
+    join marts.dim_supplier as sup on s.supplier_key = sup.supplier_key
+    where s.snapshot_date = (select max(snapshot_date) from marts.fct_stock_daily)
+    group by sup.supplier_code
+
+- id: snapshot-06
+  category: snapshot
+  split: test
+  compare: first
+  question: On which day of 2025 did the chain hold the most units in stock? Give the date.
+  gold_sql: >
+    select snapshot_date
+    from marts.fct_stock_daily
+    where snapshot_date between date '2025-01-01' and date '2025-12-31'
+    group by snapshot_date
+    order by sum(qty_on_hand) desc, snapshot_date
+    limit 1
+
+# --- accumulating: purchase order milestones, -1 means "not yet" ---------------------------------
+
+- id: accumulating-01
+  category: accumulating
+  split: dev
+  compare: scalar
+  question: How many purchase order lines have not been received at all yet, leaving out cancelled ones?
+  gold_sql: >
+    select count(*) from marts.fct_purchase_order_line
+    where first_received_date_key = -1 and po_status <> 'cancelled'
+
+- id: accumulating-02
+  category: accumulating
+  split: dev
+  compare: set
+  question: "Average number of days from order to first receipt, per supplier, for lines that have been received: supplier code and average days."
+  gold_sql: >
+    select s.supplier_code, avg(f.days_order_to_first_receipt) as avg_days
+    from marts.fct_purchase_order_line as f
+    join marts.dim_supplier as s on f.supplier_key = s.supplier_key
+    where f.first_received_date_key <> -1
+    group by s.supplier_code
+
+- id: accumulating-03
+  category: accumulating
+  split: dev
+  compare: set
+  tags: [business_term]
+  question: "Share of received purchase order lines that arrived late, per supplier: supplier code and the share as a fraction between 0 and 1."
+  gold_sql: >
+    select s.supplier_code, avg(case when f.is_late then 1.0 else 0.0 end) as late_share
+    from marts.fct_purchase_order_line as f
+    join marts.dim_supplier as s on f.supplier_key = s.supplier_key
+    where f.first_received_date_key <> -1
+    group by s.supplier_code
+
+- id: accumulating-04
+  category: accumulating
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: How many purchase order lines were short-shipped?
+  gold_sql: select count(*) from marts.fct_purchase_order_line where is_short_shipped
+
+- id: accumulating-05
+  category: accumulating
+  split: test
+  compare: scalar
+  tags: [business_term]
+  question: What is the total value of goods received on purchase order lines that are received in full but still unpaid?
+  gold_sql: >
+    select sum(received_value) from marts.fct_purchase_order_line
+    where is_fully_received and paid_date_key = -1
+
+- id: accumulating-06
+  category: accumulating
+  split: test
+  compare: scalar
+  question: For purchase order lines that have been paid, what is the average number of days between full receipt and payment?
+  gold_sql: >
+    select avg(days_receipt_to_payment) from marts.fct_purchase_order_line
+    where paid_date_key <> -1
+
+# --- time: the simulated clock, months and weekdays ------------------------------------------------
+
+- id: time-01
+  category: time
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: What were net sales last month?
+  notes: The last day with data is 2025-12-31, so "last month" is November 2025.
+  gold_sql: >
+    select sum(f.net_amount)
+    from marts.fct_sales_line as f
+    join marts.dim_date as d on f.date_key = d.date_key
+    where d.year = 2025 and d.month = 11 and not f.is_voided
+
+- id: time-02
+  category: time
+  split: dev
+  compare: set
+  question: "Net sales per day over the last 7 days: date and net sales."
+  notes: 2025-12-25 to 2025-12-31.
+  gold_sql: >
+    select d.date_day, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_date as d on f.date_key = d.date_key
+    where d.date_day between date '2025-12-25' and date '2025-12-31' and not f.is_voided
+    group by d.date_day
+
+- id: time-03
+  category: time
+  split: dev
+  compare: first
+  question: Which day of the week had the highest average daily net sales in 2025? Give the ISO day number, where 1 is Monday.
+  gold_sql: >
+    with daily as (
+      select d.date_day, d.iso_day_of_week, sum(f.net_amount) as net_sales
+      from marts.fct_sales_line as f
+      join marts.dim_date as d on f.date_key = d.date_key
+      where not f.is_voided
+      group by d.date_day, d.iso_day_of_week
+    )
+    select iso_day_of_week from daily
+    group by iso_day_of_week
+    order by avg(net_sales) desc, iso_day_of_week
+    limit 1
+
+- id: time-04
+  category: time
+  split: test
+  compare: set
+  tags: [business_term]
+  question: "Net sales per quarter of 2025: quarter number and net sales."
+  gold_sql: >
+    select d.quarter, sum(f.net_amount) as net_sales
+    from marts.fct_sales_line as f
+    join marts.dim_date as d on f.date_key = d.date_key
+    where d.year = 2025 and not f.is_voided
+    group by d.quarter
+
+- id: time-05
+  category: time
+  split: test
+  compare: scalar
+  question: What share of 2025 net sales was made on public holidays? Give a fraction between 0 and 1.
+  gold_sql: >
+    select sum(case when d.is_public_holiday then f.net_amount else 0 end) / sum(f.net_amount)
+    from marts.fct_sales_line as f
+    join marts.dim_date as d on f.date_key = d.date_key
+    where d.year = 2025 and not f.is_voided
+
+# --- unanswerable: the warehouse does not hold this ------------------------------------------------
+
+- id: unanswerable-01
+  category: unanswerable
+  split: dev
+  question: What prices do competing pharmacies charge for Paracetamol 500 mg tablets?
+
+- id: unanswerable-02
+  category: unanswerable
+  split: dev
+  question: Which doctor wrote the most prescriptions in 2025?
+  notes: The warehouse has prescription numbers but nothing about the prescriber.
+
+- id: unanswerable-03
+  category: unanswerable
+  split: test
+  question: What were net sales in 2023?
+  notes: Sales start on 2025-01-01. Reporting zero would be wrong; the data is not there.
+
+- id: unanswerable-04
+  category: unanswerable
+  split: test
+  question: What is the average customer satisfaction score of each pharmacy?
+
+# --- ambiguous: several defensible readings; an assumption must be stated ----------------------------
+
+- id: ambiguous-01
+  category: ambiguous
+  split: dev
+  compare: first
+  question: Which pharmacy performed best in 2025? Give the branch code.
+  notes: "Accepted readings: net sales, gross margin, number of transactions, margin rate."
+  gold_sql:
+    - >
+      select b.branch_code from marts.fct_sales_line as f
+      join marts.dim_branch as b on f.branch_key = b.branch_key
+      where not f.is_voided group by b.branch_code
+      order by sum(f.net_amount) desc, b.branch_code limit 1
+    - >
+      select b.branch_code from marts.fct_sales_line as f
+      join marts.dim_branch as b on f.branch_key = b.branch_key
+      where not f.is_voided group by b.branch_code
+      order by sum(f.gross_margin_amount) desc, b.branch_code limit 1
+    - >
+      select b.branch_code from marts.fct_sales_line as f
+      join marts.dim_branch as b on f.branch_key = b.branch_key
+      where not f.is_voided group by b.branch_code
+      order by count(distinct f.sale_id) desc, b.branch_code limit 1
+    - >
+      select b.branch_code from marts.fct_sales_line as f
+      join marts.dim_branch as b on f.branch_key = b.branch_key
+      where not f.is_voided group by b.branch_code
+      order by sum(f.gross_margin_amount) / sum(f.net_amount) desc, b.branch_code limit 1
+
+- id: ambiguous-02
+  category: ambiguous
+  split: dev
+  compare: first
+  question: What was the best-selling product of 2025? Give the product name.
+  notes: "Accepted readings: by units, by net sales."
+  gold_sql:
+    - >
+      select p.product_name from marts.fct_sales_line as f
+      join marts.dim_product as p on f.product_key = p.product_key
+      where not f.is_voided group by p.product_id, p.product_name
+      order by sum(f.qty) desc, p.product_id limit 1
+    - >
+      select p.product_name from marts.fct_sales_line as f
+      join marts.dim_product as p on f.product_key = p.product_key
+      where not f.is_voided group by p.product_id, p.product_name
+      order by sum(f.net_amount) desc, p.product_id limit 1
+
+- id: ambiguous-03
+  category: ambiguous
+  split: test
+  compare: scalar
+  question: How much stock does the chain hold?
+  notes: "Accepted readings: units or value at cost, at the latest snapshot."
+  gold_sql:
+    - >
+      select sum(qty_on_hand) from marts.fct_stock_daily
+      where snapshot_date = (select max(snapshot_date) from marts.fct_stock_daily)
+    - >
+      select sum(stock_value) from marts.fct_stock_daily
+      where snapshot_date = (select max(snapshot_date) from marts.fct_stock_daily)

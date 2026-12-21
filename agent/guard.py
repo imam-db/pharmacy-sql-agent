@@ -29,18 +29,33 @@ ALLOWED_TABLE_FUNCTIONS = frozenset({"range", "generate_series", "unnest"})
 # Scalar functions that read the environment or run SQL given as a string.
 BLOCKED_FUNCTIONS = frozenset({"getenv", "current_setting", "query", "query_table"})
 
+TIME_ZONE = "Asia/Jakarta"
+
 MAX_ROWS = 200
 TIMEOUT_SECONDS = 10.0
 
-# Applied in order when the connection opens. The last one makes the others permanent,
-# except the search path: DuckDB still lets a session change `schema` after the lock.
-# That is why `validate` rejects SET and checks unqualified names against the marts tables.
-_SESSION_SETTINGS = (
-    "set enable_external_access = false",
-    "set python_enable_replacements = false",
-    f"set schema = '{DEFAULT_SCHEMA}'",
-    "set lock_configuration = true",
+# Applied to the database instance when the first connection opens. DuckDB keeps one
+# instance per file in a process, so these are global: a second connection to the same
+# file inherits them, and the lock makes them permanent for as long as the file is open.
+_GLOBAL_SETTINGS = (
+    "set global enable_external_access = false",
+    "set global python_enable_replacements = false",
+    # The pharmacy runs on Jakarta time. Without this, casting a timestamp to a date would
+    # depend on the time zone of the machine running the agent.
+    f"set global TimeZone = '{TIME_ZONE}'",
+    "set global lock_configuration = true",
 )
+# The search path is per connection and the lock does not cover it: a session can still
+# change `schema`. That is why `validate` rejects SET and checks unqualified names
+# against the marts tables.
+_SESSION_SETTINGS = (f"set schema = '{DEFAULT_SCHEMA}'",)
+_EXPECTED = {
+    "enable_external_access": False,
+    "python_enable_replacements": False,
+    "lock_configuration": True,
+    "TimeZone": TIME_ZONE,
+    "schema": DEFAULT_SCHEMA,
+}
 
 
 class GuardError(ValueError):
@@ -185,8 +200,11 @@ class Warehouse:
         self.max_rows = max_rows
         self.timeout = timeout
         self._con = duckdb.connect(str(path), read_only=True)
-        for setting in _SESSION_SETTINGS:
-            self._con.execute(setting)
+        try:
+            self._lock_down()
+        except Exception:
+            self._con.close()
+            raise
         self.catalog: str = self._con.execute("select current_database()").fetchone()[0]
         self.tables: frozenset[str] = frozenset(
             row[0]
@@ -195,6 +213,20 @@ class Warehouse:
                 [DEFAULT_SCHEMA],
             ).fetchall()
         )
+
+    def _lock_down(self) -> None:
+        def setting(name: str) -> Any:
+            return self._con.execute("select current_setting(?)", [name]).fetchone()[0]
+
+        if not setting("lock_configuration"):  # already locked: another connection did this
+            for statement in _GLOBAL_SETTINGS:
+                self._con.execute(statement)
+        for statement in _SESSION_SETTINGS:
+            self._con.execute(statement)
+        # Never trust the lock-down blindly: a connection that is not what we expect is not used.
+        wrong = {name: setting(name) for name, value in _EXPECTED.items() if setting(name) != value}
+        if wrong:
+            raise RuntimeError(f"The warehouse connection is not locked down as expected: {wrong}")
 
     def __enter__(self) -> Warehouse:
         return self

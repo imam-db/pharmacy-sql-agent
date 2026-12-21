@@ -1,0 +1,8 @@
+# Variant B (spec §8). Model and prices come from the environment unless set here:
+#   model: some-model-name
+#   prices: {input: 0.0, cached_input: 0.0, output: 0.0}   # per million tokens
+name: B
+description: "A plus domain notes: what the modelling knowledge is worth."
+domain_notes: true
+describe_table: true
+glossary: null

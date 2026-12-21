@@ -1,0 +1,8 @@
+# Variant D (spec §8). Model and prices come from the environment unless set here:
+#   model: some-model-name
+#   prices: {input: 0.0, cached_input: 0.0, output: 0.0}   # per million tokens
+name: D
+description: "B without describe_table (the full schema goes into the prompt): does the extra tool pay for its tokens?"
+domain_notes: true
+describe_table: false
+glossary: null

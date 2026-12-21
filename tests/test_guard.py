@@ -125,6 +125,7 @@ def test_rejected_write_did_not_happen(warehouse):
         "delete from marts.dim_branch",
         "set enable_external_access = true",
         "reset lock_configuration",
+        "set TimeZone = 'UTC'",
         "select * from read_csv('secrets.csv')",
         "copy marts.dim_branch to 'out.csv'",
         "install httpfs",
@@ -142,6 +143,32 @@ def test_search_path_is_not_locked_so_the_statement_check_must_hold(warehouse):
         warehouse.run("set schema = 'raw'")
     with pytest.raises(GuardError, match="Unknown table"):
         warehouse.run("select * from sale")
+
+
+def test_two_connections_to_one_file_are_both_locked_down(warehouse_path):
+    # DuckDB shares one database instance per file in a process, and the lock is part of it:
+    # the second connection must inherit the lock-down instead of failing to apply it.
+    with Warehouse(warehouse_path) as first, Warehouse(warehouse_path, max_rows=5) as second:
+        for wh in (first, second):
+            assert wh.run("select count(*) from dim_branch").rows == [(2,)]
+            with pytest.raises(duckdb.Error):
+                wh._con.execute("select * from read_csv('secrets.csv')")
+            with pytest.raises(duckdb.Error):
+                wh._con.execute("set enable_external_access = true")
+            with pytest.raises(GuardError):
+                wh.run("select * from raw.sale")
+        assert len(second.run("select sale_line_id from marts.fct_sales_line").rows) == 5
+    # And again after both are closed.
+    with Warehouse(warehouse_path) as third:
+        assert third.run("select count(*) from dim_branch").rows == [(2,)]
+
+
+def test_a_connection_that_is_not_locked_down_is_refused(warehouse_path, monkeypatch):
+    import agent.guard as guard
+
+    monkeypatch.setitem(guard._EXPECTED, "TimeZone", "Mars/Olympus")
+    with pytest.raises(RuntimeError, match="not locked down as expected.*TimeZone"):
+        Warehouse(warehouse_path)
 
 
 def test_missing_file_is_an_error(tmp_path):
@@ -185,6 +212,17 @@ def test_exactly_the_cap_is_not_truncated(warehouse_path):
         result = wh.run("select sale_line_id from marts.fct_sales_line")
     assert len(result.rows) == 500
     assert result.truncated is False
+
+
+def test_timestamps_are_read_in_jakarta_time_on_any_machine(warehouse):
+    # Needs the tzdata package on Windows, where Python has no time zone database of its own.
+    result = warehouse.run(
+        "select timestamptz '2025-03-01 20:30:00+00' as sold_at, "
+        "cast(timestamptz '2025-03-01 20:30:00+00' as date) as sold_on"
+    )
+    sold_at, sold_on = result.rows[0]
+    assert sold_at.isoformat() == "2025-03-02T03:30:00+07:00"
+    assert sold_on.isoformat() == "2025-03-02"  # already the next day in Jakarta
 
 
 def test_empty_result(warehouse):

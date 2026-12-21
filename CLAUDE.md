@@ -6,6 +6,8 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 
 - `uv sync` — install dependencies
 - `uv run --env-file .env python -m agent "question" [--steps] [--json] [--no-domain-notes] [--no-describe]` — ask a question; needs `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (see `.env.example`) and the warehouse file (`PHARMACY_DUCKDB_PATH`, default `../pharmacy-warehouse/data/pharmacy.duckdb`); writes a trace to `runs/`
+- `uv run --env-file .env python -m evals.run --variant B [--split dev|test|all] [--ids ...] [--limit N] [--max-tokens N] [--max-cost X]` — run the evaluation (dev split by default; costs money); report in `evals/results/`, traces in `runs/`
+- `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 
@@ -17,6 +19,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `agent/llm.py` — `LLMClient` interface and the OpenAI-compatible HTTP client (ADR 0003); no vendor SDK
 - `agent/prompts.py` — system prompt layers; `DOMAIN_NOTES` must only state what was checked against the data
 - `agent/schema.py`, `agent/usage.py`, `agent/trace.py`, `agent/__main__.py` — schema card rendering, token and cost accounting, JSONL traces, CLI
+- `evals/questions.yml` — the evaluation set with gold SQL; `evals/score.py` — result comparison; `evals/run.py` — runner, grading, summary, report; `evals/variants/` — one file per variant; `evals/results/` — committed reports
 - `scripts/build_schema_card.py` — builds the schema card
 - `schema/marts.json` — generated; do not edit by hand
 - `tests/` — pytest; `test_guard.py` holds the adversarial list (add a case for every new way around the guard); `fakes.py` is the scripted model used instead of a provider
@@ -27,7 +30,8 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - The warehouse is read-only input (ADR 0001): never write to the DuckDB file, never import code from the warehouse repo.
 - Guardrails live in code and have tests; the prompt only explains them.
 - Tests and CI run without network or API key. The evaluation costs money and runs by hand.
-- Prompts and domain notes must not quote questions from the held-out (`test`) split.
+- Prompts and domain notes must not quote questions from the held-out (`test`) split, and nothing is tuned against it: run `--split test` only for numbers that will be reported.
+- A new or changed gold query is verified on the real warehouse before it is committed (`--dry-run`), and the trap it tests should give a different number from the naive query.
 - The API key comes from the environment; `.env` is git-ignored. Never commit or log it.
 
 ## Documentation rules

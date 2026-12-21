@@ -2,7 +2,7 @@
 
 A text-to-SQL agent over the star schema of [pharmacy-warehouse](https://github.com/imam-db/pharmacy-warehouse): ask a business question in plain language, get the answer, the SQL behind it, and what it cost.
 
-**Status: phase 2 of 5.** The agent runs end to end (guarded SQL, tools, loop, CLI, traces) and is tested with a scripted model. It has not been run against a real provider yet, and there are no evaluation results. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
+**Status: phase 3 of 5.** The agent runs end to end (guarded SQL, tools, loop, CLI, traces), and the evaluation is ready: 50 questions with verified gold SQL, a scorer and a runner. Everything is tested with a scripted model. It has not been run against a real provider yet, so there are no accuracy numbers. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
 
 What it is meant to show:
 
@@ -17,6 +17,8 @@ What it is meant to show:
 uv sync
 cp .env.example .env    # then set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 uv run --env-file .env python -m agent "Which branch sold the most in March 2025?" --steps
+uv run --env-file .env python -m evals.run --variant B      # evaluation, dev split; costs money
+uv run python -m evals.run --dry-run --split all            # check the gold SQL, no model call
 uv run pytest          # no key or warehouse file needed
 ```
 

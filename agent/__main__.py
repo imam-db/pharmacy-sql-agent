@@ -45,12 +45,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def prices_from_env(env: dict[str, str]) -> Prices | None:
-    """Prices per million tokens: LLM_PRICE_INPUT, LLM_PRICE_OUTPUT, optional LLM_PRICE_CACHED_INPUT."""
-    if not env.get("LLM_PRICE_INPUT") or not env.get("LLM_PRICE_OUTPUT"):
+def prices_from_env(env: dict[str, str], prefix: str = "LLM_PRICE") -> Prices | None:
+    """Prices per million tokens: <prefix>_INPUT, <prefix>_OUTPUT, optional <prefix>_CACHED_INPUT."""
+    if not env.get(f"{prefix}_INPUT") or not env.get(f"{prefix}_OUTPUT"):
         return None
-    cached = env.get("LLM_PRICE_CACHED_INPUT")
-    return Prices(float(env["LLM_PRICE_INPUT"]), float(env["LLM_PRICE_OUTPUT"]), float(cached) if cached else None)
+    cached = env.get(f"{prefix}_CACHED_INPUT")
+    return Prices(float(env[f"{prefix}_INPUT"]), float(env[f"{prefix}_OUTPUT"]), float(cached) if cached else None)
 
 
 def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env: dict[str, str] | None = None) -> int:

@@ -2,11 +2,36 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Phase 3: evaluation set, scorer, runner; guard fix for two connections | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Phase 2: tools, agent loop, provider-neutral client, CLI, traces | [spec §4](docs/specs/text-to-sql-agent.md#4-tools), [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Decision: provider-neutral LLM interface | [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Phase 3: the evaluation
+
+### Added
+
+- `evals/questions.yml`: 50 questions in 8 categories (31 dev, 19 held out, 13 using a business term), each with gold SQL verified on the seed-42 warehouse. `evals/questions.py` validates the file.
+- `evals/score.py`: compares result sets with columns matched by value, in four modes (`set`, `ordered`, `scalar`, `first`).
+- `evals/run.py`: the runner, with grading, token and cost caps, a summary (accuracy overall, per category, per split and on business-term questions; SQL error and recovery rates; tokens, cost, latency) and a markdown and JSON report. `--dry-run` checks the gold SQL without a model.
+- `evals/variants/A.yml` to `D.yml`.
+- 54 new tests (236 in total). New dependencies: `pyyaml`, `tzdata`.
+
+### Fixed
+
+- A second `Warehouse` on the same file failed to open: DuckDB shares one database instance per file in a process, and the first connection had already locked the configuration. The lock-down is now applied once as global settings, inherited by later connections, and read back before the connection is used.
+- Reading a `timestamptz` column failed on Windows (no time zone database). `tzdata` is now a dependency, and the session time zone is pinned to `Asia/Jakarta`, so casting a timestamp to a date no longer depends on the machine.
+
+### Changed
+
+- Spec §7: number tolerance tightened from 1e-6 to 1e-9 (the looser one would accept a yearly total missing one small sale); new compare mode `first` for "which one is highest" questions; report file names carry the time and the split.
+- Roadmap: phase 3 done. `README.md`, `CLAUDE.md` and `.env.example` cover the evaluation.
+
+### Not verified
+
+- No evaluation has been run against a real model; there are no accuracy numbers yet.
 
 ## 2026-12-21 — Phase 2: the agent
 
