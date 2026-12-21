@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | ADR 0004: the results page lives on warehouse.vvizh.com | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | Repository published; first CI run passes | – |
 | 2026-12-21 | – | Phase 5, first part: results export and README with results and failure analysis | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Hard held-out split, five variants; one gold answer corrected | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -19,6 +20,16 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — ADR 0004
+
+### Added
+
+- `docs/adr/0004-results-page-on-the-warehouse-site.md`: the results page is built by the vvizh-warehouse site at `/pharmacy/agent/` from a vendored copy of `export/agent.json`. This repo's part ends at the export.
+
+### Changed
+
+- Spec §12: two open decisions marked as settled.
 
 ## 2026-12-21 — Repository published
 

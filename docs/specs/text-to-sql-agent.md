@@ -518,7 +518,7 @@ Tests: the export validates against its contract; every recorded run in it refer
 - Recorded runs are picked by hand in `export/recorded_runs.yml`: six successes (one of them a recovery from a SQL error), two wrong answers and one run that ran out of steps. Their traces are copied to `export/traces/` because `runs/` is not committed. The script refuses a held-out question, and a test checks that no held-out question text is in the export; failed held-out questions appear by id only.
 - Difference from the plan above: the comparison covers variants F, A, G, B and D, not A to E. Variants C (smaller model) and E (glossary) were not run. Cost per question is absent because no prices were configured.
 
-**Not done**: the page itself. Where it lives is still an open decision (§12).
+**Not done**: the page itself. It will be built by the warehouse site ([ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)).
 
 ## 11. Done criteria
 
@@ -538,8 +538,8 @@ Each becomes an ADR when it is settled.
 
 | Decision | Recommendation | Why |
 | --- | --- | --- |
-| Which provider and models to run the evaluation on | decide before phase 4 | the code is provider-neutral ([ADR 0003](../adr/0003-provider-neutral-llm-interface.md)); only the evaluation needs a choice, and a budget |
-| Where the results page lives | a page on warehouse.vvizh.com, fed by `export/agent.json` | the site already renders the warehouse case from an export contract; the page layout then needs a spec in the vvizh-warehouse repo |
+| Which provider and models to run the evaluation on | settled in practice: one model through an OpenAI-compatible endpoint (§7); a second, smaller model is still open | the code is provider-neutral ([ADR 0003](../adr/0003-provider-neutral-llm-interface.md)); only the evaluation needs a choice, and a budget |
+| ~~Where the results page lives~~ | settled: `/pharmacy/agent/` on warehouse.vvizh.com ([ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)) | the page is specified in the vvizh-warehouse repo |
 | How CI gets a warehouse file | not needed in the first version (gold-SQL tests skip without it) | building it needs Postgres and the simulator; a published DuckDB artifact from the warehouse repo is the later answer |
 
 ## 13. Out of scope (for now)
