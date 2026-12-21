@@ -11,6 +11,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `--set hard` selects the harder set (`evals/questions_hard.yml`); the default is `main` (`evals/questions.yml`). The `test` split of the main set has been run and reported: do not tune against it.
 - `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
 - `uv run python scripts/export_site.py` — rebuild `export/agent.json` from the committed reports (no model call, no database); a test fails if the committed file is stale
+- `uv run --env-file .env python -m service --local` — the demo service on 127.0.0.1:8080 (`PORT` to change), no shared secret; `POST /ask` streams the agent's steps. A real question spends money. Deployed, it needs `DEMO_SHARED_SECRET` (spec `docs/specs/live-demo.md`, ADR 0005)
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 

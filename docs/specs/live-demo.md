@@ -1,6 +1,6 @@
 # Spec: a live demo, "ask the warehouse"
 
-Status: **Draft, awaiting the owner's decisions (§12)** · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
+Status: **In progress: the service is built and tested locally; nothing is deployed** · Decisions still open: §12, items 3 to 6 · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
 
 ## 1. Goal
 
@@ -83,11 +83,12 @@ Two pieces, because they have different jobs and different hosts:
   | --- | --- |
   | `step` | tool, SQL or table, then columns, at most five rows and the row count, or the error: the same shape as a step in `export/agent.json` |
   | `answer` | text, final SQL, assumptions, `cannot_answer`, stop reason |
-  | `usage` | tool calls, tokens, seconds |
+  | `usage` | model, tool calls, tokens, seconds |
   | `error` | a message safe to show: never a stack trace, a path, or anything from the provider's response |
 
+- The loop is not changed. The service wraps the toolbox to emit each step and wraps the model client to enforce the deadline ([ADR 0005](../adr/0005-a-demo-service-that-runs-the-evaluated-agent.md)).
 - One question at a time per request, no session. Variant D (documentation and notes, schema in the prompt): it is the one that answered every hard held-out question and it uses the fewest tool calls.
-- Limits inside the service, on top of the agent's own (8 tool calls, the SQL guard's row cap and timeout): a question of at most 300 characters, a token budget per question lower than the CLI's 150,000 (proposed 60,000; the measured mean is 13,000 to 20,000), an overall deadline of 60 seconds, and at most two questions in flight.
+- Limits inside the service, on top of the agent's own (8 tool calls, the SQL guard's row cap and timeout): a question of at most 300 characters, a token budget per question lower than the CLI's 150,000 (proposed 60,000; the measured mean is 13,000 to 20,000), an overall deadline of 60 seconds, and at most two questions in flight (a third gets `429 busy`, it is not queued). The request body is at most 4 KB.
 - `GET /health` for the host. No other route.
 - The same model the evaluation used, at temperature 0, so the page's numbers describe what the visitor is using.
 
@@ -175,7 +176,7 @@ There are no prices in this repo: the evaluation never recorded cost. So this is
 | --- | --- | --- |
 | 0 | Owner's decisions (§12). ADRs: here, that this repo now hosts a service (it changes ADR 0004's "this repo's part ends at the export"); in vvizh-warehouse, JavaScript and a service call on one page; in pharmacy-warehouse, publishing row-level marts. Confirm the host's limits and prices | all three |
 | 1 | Marts-only DuckDB artefact as a release asset with a checksum | pharmacy-warehouse |
-| 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model | pharmacy-sql-agent |
+| 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model. **Done except the run against a real model**, which spends money and is asked first | pharmacy-sql-agent |
 | 3 | Container image and deploy to the chosen host, key as a secret, not yet reachable from the page | pharmacy-sql-agent |
 | 4 | Front door Worker: challenge, limits, budget, kill switch, tests | pharmacy-sql-agent |
 | 5 | The form and stream on `/pharmacy/agent/`, behind a flag | vvizh-warehouse |
@@ -195,8 +196,10 @@ Every deploy and every change that spends money is asked first.
 
 ## 12. Decisions the owner needs to make
 
-1. **Build it at all, now?** It is three repos, two deployed pieces and a recurring cost, and most of the work is deployment, limits and cost control rather than agent design. That is real AI engineering, and it is not in projects 2 and 3 as planned. The alternative is to leave the page as recordings and move on.
-2. **Approach A** (§3), or B despite its problems because it needs no server.
+1. ~~Build it at all, now?~~ Decided 2026-12-21: build it.
+
+   The original wording, for the record: **Build it at all, now?** It is three repos, two deployed pieces and a recurring cost, and most of the work is deployment, limits and cost control rather than agent design. That is real AI engineering, and it is not in projects 2 and 3 as planned. The alternative is to leave the page as recordings and move on.
+2. ~~Approach A or B~~ Decided with the go-ahead: A, recorded as [ADR 0005](../adr/0005-a-demo-service-that-runs-the-evaluated-agent.md).
 3. **The host for the service.** Candidates: Cloudflare Containers (one vendor, next to the Worker), Google Cloud Run, Fly.io. All scale to zero. Their current limits, cold-start times and prices are **not verified here** and are checked in step 0 before one is chosen.
 4. **The budget:** five per visitor and 100 per day, as proposed, or other numbers. And the price per token of the provider, so §7 becomes a figure.
 5. **Store question text or not** (§6). Proposed: not.

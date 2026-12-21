@@ -11,9 +11,19 @@ Technical detail: [specs/text-to-sql-agent.md](specs/text-to-sql-agent.md).
 | 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | In progress: on the dev split, three runs each at temperature 0 with one model, A scores 30, 30, 29 of 31, B 31, 31, 31 and D 31, 30, 31. On the held-out split A, B and D all score 19/19 in three runs each: the evaluation is at its ceiling and cannot rank the variants on accuracy. On the dev split of a harder set (14 questions), A scores 13, 13, 12, B 14, 13, 14 and D 14, 14, 14: no separation on accuracy there either. Variants F and G (schema card without the dbt documentation) show what it is worth: without it and without notes the agent runs out of steps on the scd2 questions; the notes alone make up for it. Hard held-out split run for A, B, D, F, G: with one mis-scored question corrected, F 79%, A 90%, G 95%, B 98%, D 100% of 42 answers. Variants C (smaller model) and E (glossary) not run |
 | 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | Done: README, the export (`export/agent.json`), the page at [warehouse.vvizh.com/pharmacy/agent/](https://warehouse.vvizh.com/pharmacy/agent/) ([ADR 0004](adr/0004-results-page-on-the-warehouse-site.md)) and the card on vvizh.com, all on 2026-12-21 |
 
-## Live demo (proposed, not started)
+## Live demo (in progress)
 
-A form on the agent page that runs the agent on a visitor's question. Spec: [specs/live-demo.md](specs/live-demo.md), a draft that waits on the owner's decisions in its §12. Nothing is built.
+A form on the agent page that runs the agent on a visitor's question. Spec: [specs/live-demo.md](specs/live-demo.md); decision: [ADR 0005](adr/0005-a-demo-service-that-runs-the-evaluated-agent.md).
+
+| Step | Scope | Status |
+| --- | --- | --- |
+| 0 | Decisions and ADRs | Partly: build it, approach A (ADR 0005). Open: host, budget and price, storing questions, Turnstile; ADRs in the other two repos |
+| 1 | Marts-only DuckDB artefact from pharmacy-warehouse | Not started |
+| 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model. Not yet run against a real model |
+| 3 | Container image and deploy | Not started: needs the host |
+| 4 | Front door Worker | Not started |
+| 5 | Form on the agent page | Not started |
+| 6–7 | Hand tests, launch with a low budget, write-up | Not started |
 
 ## Future work (not scheduled)
 

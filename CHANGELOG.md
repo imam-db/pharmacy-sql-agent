@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Live demo, step 2: `service/` runs the agent on one question and streams its steps; ADR 0005; 278 tests | [spec](docs/specs/live-demo.md), [ADR 0005](docs/adr/0005-a-demo-service-that-runs-the-evaluated-agent.md) |
 | 2026-12-21 | – | Spec (draft) for a live demo; roadmap: phase 5 done, the page and the portfolio card are live | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Export: `version` renamed to `schema_version: "1.0"` | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | ADR 0004: the results page lives on warehouse.vvizh.com | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
@@ -22,6 +23,21 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Demo service
+
+### Added
+
+- `service/`: an HTTP service for the live demo. `POST /ask` runs the agent on one question and streams `step`, `answer` or `error`, and `usage` as server-sent events; `GET /health`. Standard library only. Start it locally with `python -m service --local`.
+- The loop is unchanged: the service wraps the toolbox to report steps and the model client to enforce a 60-second deadline. It runs variant D with a 60,000-token budget, questions of at most 300 characters, and at most two requests at once.
+- A shared secret is required unless started with `--local`, which listens on 127.0.0.1 only. Errors shown to a visitor come from a fixed list: nothing from the provider, the file system or a traceback. The log has counts and no question text.
+- `agent/steps.py`: step shaping shared by the export and the service. The export's output is byte for byte the same.
+- ADR 0005: the service runs the evaluated agent on the server; SQL in the browser was rejected.
+- `tests/test_service.py`: 28 tests with a scripted model, over real sockets for the HTTP part.
+
+### Not done
+
+- Not run against a real model, not deployed, no front door, no form on the page. The host, the budget, storing questions and the challenge are still the owner's to decide (spec §12).
 
 ## 2026-12-21 — Spec for a live demo
 

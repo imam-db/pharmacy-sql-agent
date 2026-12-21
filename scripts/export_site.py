@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 from agent.guard import GuardError, validate  # noqa: E402
 from agent.loop import MAX_TOOL_CALLS  # noqa: E402
 from agent.schema import load_card  # noqa: E402
+from agent.steps import MAX_ROWS_SHOWN, step_summary  # noqa: E402, F401
 from evals.questions import SETS, load_questions  # noqa: E402
 from evals.run import load_variant  # noqa: E402
 
@@ -34,7 +35,6 @@ SCHEMA_VERSION = "1.0"  # same key and form as the warehouse case contract; a br
 RESULTS_DIR = ROOT / "evals" / "results"
 EXPORT_DIR = ROOT / "export"
 OUT_PATH = EXPORT_DIR / "agent.json"
-MAX_ROWS_SHOWN = 5
 MAX_TEXT = 600
 
 # Statements the guard refuses, shown on the page with the message the model gets back.
@@ -139,30 +139,7 @@ def _shorten(text: str | None, limit: int = MAX_TEXT) -> str:
 
 
 def _step(call: dict[str, Any]) -> dict[str, Any]:
-    arguments = call["arguments"] if isinstance(call["arguments"], dict) else {}
-    step: dict[str, Any] = {"tool": call["name"]}
-    if call["name"] == "run_sql":
-        step["sql"] = arguments.get("sql", "")
-    elif call["name"] == "describe_table":
-        step["table"] = arguments.get("table", "")
-    try:
-        result = json.loads(call["result"]) if call["result"] else {}
-    except json.JSONDecodeError:
-        result = {}
-    if call["error"]:
-        step["error"] = _shorten(result.get("error") if isinstance(result, dict) and result.get("error") else call["error"], 400)
-    elif call["name"] == "run_sql" and isinstance(result, dict) and "columns" in result:
-        step["columns"] = result["columns"]
-        step["rows"] = result["rows"][:MAX_ROWS_SHOWN]
-        step["row_count"] = result.get("row_count", len(result["rows"]))
-    elif call["name"] == "list_tables":
-        tables = result.get("tables", result) if isinstance(result, dict) else result
-        step["summary"] = f"{len(tables)} tables"
-    elif call["name"] == "describe_table" and isinstance(result, dict):
-        step["summary"] = f"{len(result.get('columns', []))} columns"
-        if result.get("description"):
-            step["description"] = _shorten(result["description"], 400)
-    return step
+    return step_summary(call["name"], call["arguments"], call["result"], call["error"])
 
 
 def recorded_run(entry: dict[str, Any], questions: dict[str, Any], export_dir: Path = EXPORT_DIR) -> dict[str, Any]:
