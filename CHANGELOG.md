@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Hard held-out split, five variants; one gold answer corrected | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variants F and G: the schema card without the dbt documentation | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard set, dev split, variants A, B, D, three runs each | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard question set: 28 questions, `--set hard` | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -16,6 +17,25 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Hard held-out split
+
+### Added
+
+- Fifteen reports in `evals/results/` (`*-hard-test`): variants A, B, D, F and G, three runs each, on the 14 held-out hard questions.
+
+### Fixed
+
+- `hard-accumulating-03` accepted the supplier's code but not its name, and marked 13 right answers wrong. It now accepts both. The reports are left as scored; the spec gives the scored and the corrected counts.
+
+### Changed
+
+- A question with `compare: first` may list several gold queries that name the same winner.
+
+### Found
+
+- Corrected, over 42 answers per variant: F 79%, A 90%, G 95%, B 98%, D 100%. The gap between F and the rest is the only one large enough to rely on.
+- "Last month" was read as the wrong month in two of three runs of G, which has the note that says otherwise.
 
 ## 2026-12-21 — Variants F and G
 

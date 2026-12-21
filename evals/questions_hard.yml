@@ -320,11 +320,21 @@
   split: test
   compare: first
   question: Which supplier short-ships most often, as a share of the lines it has delivered?
-  gold_sql: >
-    select arg_max(supplier_code, share) from (
-      select s.supplier_code, avg(case when f.is_short_shipped then 1.0 else 0.0 end) as share
-      from marts.fct_purchase_order_line f join marts.dim_supplier s on s.supplier_key = f.supplier_key
-      where f.first_received_date_key <> -1 group by 1)
+  notes: >
+    The supplier may be named by code or by name. The first version accepted the code only, and
+    the held-out runs of 2026-12-21 were scored with it: 13 of 15 runs gave the right supplier
+    by name and were marked wrong. The reports are left as scored; the spec gives both counts.
+  gold_sql:
+    - >
+      select arg_max(supplier_code, share) from (
+        select s.supplier_code, avg(case when f.is_short_shipped then 1.0 else 0.0 end) as share
+        from marts.fct_purchase_order_line f join marts.dim_supplier s on s.supplier_key = f.supplier_key
+        where f.first_received_date_key <> -1 group by 1)
+    - >
+      select arg_max(supplier_name, share) from (
+        select s.supplier_name, avg(case when f.is_short_shipped then 1.0 else 0.0 end) as share
+        from marts.fct_purchase_order_line f join marts.dim_supplier s on s.supplier_key = f.supplier_key
+        where f.first_received_date_key <> -1 group by 1)
 
 # --- unanswerable ---------------------------------------------------------------------------
 

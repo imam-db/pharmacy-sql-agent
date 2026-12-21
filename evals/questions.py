@@ -72,8 +72,9 @@ def _parse(entry: Any) -> Question:
             raise ValueError(f"{name}: gold_sql is required")
         if compare not in MODES:
             raise ValueError(f"{name}: compare must be one of {MODES}")
-        if len(gold_sql) > 1 and entry["category"] != "ambiguous":
-            raise ValueError(f"{name}: only ambiguous questions may have several gold queries")
+        # A `first` question may list several ways to name the same winner (a code, a name).
+        if len(gold_sql) > 1 and entry["category"] != "ambiguous" and compare != "first":
+            raise ValueError(f"{name}: only ambiguous or `first` questions may have several gold queries")
         if entry["category"] == "ambiguous" and len(gold_sql) < 2:
             raise ValueError(f"{name}: an ambiguous question needs at least two accepted readings")
     return Question(

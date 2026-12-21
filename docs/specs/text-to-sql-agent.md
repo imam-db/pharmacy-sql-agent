@@ -426,6 +426,32 @@ Added 2026-12-21. `documentation: false` strips the schema card to table names, 
 
 Limits: one model; three runs per cell; differences of one question are within run-to-run variation, and only the scd2 failures and the "last month" failures repeat in every run. A higher step limit would probably let F finish the scd2 questions at a higher cost; that was not tried.
 
+### Hard set, held-out split: variants A, B, D, F and G, three runs each
+
+Model `deepseek-v4.1-flash-1017`, temperature 0, 2026-12-21. Prompt, scorer and questions were frozen at commit `8446121`. Reports: `evals/results/*-hard-test.md`.
+
+One question was scored wrongly, and that is reported first. `hard-accumulating-03` asks which supplier short-ships most often; the gold query returned the supplier code, and in 13 of 15 runs the agent named the right supplier by name and was marked wrong. The committed reports are left as scored. The table gives both counts; the corrected one changes that single question and nothing else, and was computed from the recorded SQL without calling the model. The question now accepts the code or the name.
+
+| Variant | Documentation | Notes | As scored (of 14) | Corrected (of 14) | Mean tool calls | Tokens per question |
+| --- | --- | --- | --- | --- | --- | --- |
+| F | no | no | 9, 10, 11 | 10, 11, 12 | 6.9 | about 19,800 |
+| A | yes | no | 12, 11, 12 | 13, 12, 13 | 5.7 | about 18,900 |
+| G | no | yes | 12, 13, 12 | 13, 14, 13 | 5.4 | about 17,800 |
+| B | yes | yes | 13, 13, 12 | 14, 14, 13 | 5.0 | about 19,000 |
+| D | yes, in the prompt | yes | 14, 14, 13 | 14, 14, 14 | 4.1 | about 20,300 |
+
+Corrected totals over three runs: F 33 of 42 (79%), A 38 (90%), G 40 (95%), B 41 (98%), D 42 (100%).
+
+What the held-out split shows:
+
+- **The order of the variants is the one the dev split suggested, and here it is visible**: no documentation and no notes is clearly worst; either one recovers most of the loss; both together are best. This is the first split on which the variants separate by more than one question.
+- **Without documentation and notes (F) the errors are now real ones, not only running out of steps**: repeat customers counted by member key (5,681 instead of 4,627) or with the "not a member" row included (4,628), and twice a run that reached the step limit.
+- **"Last month" is still the weak point.** `hard-time-04` fails in every run of A and F, which have no notes, and in two of three runs of G, which has them: the model read "last month" as December although the note says otherwise. B and D got it right every time. The note helps; it is not reliable.
+- **Putting the full schema in the prompt (D) is the best variant on both hard splits** and uses the fewest tool calls. It was never worse than B.
+- **One wrong answer with everything available** (B, once): a query for members who moved up a tier that returned 0, handed in without a sanity check.
+
+Limits: 14 questions, three runs, one model. The differences between A, G, B and D are one to four answers out of 42 and should be read as an ordering, not as measured effect sizes. The gap between F and the rest (5 to 9 answers) is the only one large enough to rely on. Both held-out splits are now used.
+
 ## 8. Variants to compare
 
 | Variant | Purpose |
