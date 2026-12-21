@@ -107,7 +107,7 @@ The final answer is structured, requested as a last tool call (`answer`) and val
 - **The client** (`agent/llm.py`) retries 408, 409, 429 and 5xx responses and connection errors with exponential backoff, honours `Retry-After`, does not retry other 4xx responses, and treats missing usage fields as zero.
 - **Traces** (`agent/trace.py`): one JSONL file per run in `runs/`; the format is documented in that module.
 
-**Not yet verified**: the loop has only been run against a scripted model. No real provider has been called, so the prompt wording, the tool descriptions and the client's handling of one provider's quirks are untested until a key is configured.
+**Verified against one provider** (2026-12-21, an OpenAI-compatible endpoint): tool calling, parallel tool calls, the `answer` tool and cached-token reporting all work unchanged. Other providers remain untested.
 
 ## 5. Grounding
 
@@ -267,7 +267,28 @@ A question is either correct or not. There is no LLM judge in the first version;
 - **Variants A–D** are files in `evals/variants/`. The model comes from `LLM_MODEL` (variant C: `LLM_MODEL_SMALL`) and prices from `LLM_PRICE_*` (variant C: `LLM_SMALL_PRICE_*`), unless a variant file states them.
 - **A limit of the held-out split**: the `test` questions were written by the same author as the domain notes, right after them. The notes do not quote them (a test checks that), and they have not been changed since; but the split protects against tuning from now on, not against what the author already knew.
 
-**Not yet run**: no evaluation has been run against a real model. There are no accuracy numbers.
+### First run against a real model (phase 4, in progress)
+
+Variant B on the `dev` split, model `deepseek-v4.1-flash-1017` through an OpenAI-compatible endpoint, 2026-12-21. Report: [`evals/results/20261221T055103Z-B-dev.md`](../../evals/results/20261221T055103Z-B-dev.md).
+
+| Measure | Value |
+| --- | --- |
+| Accuracy | 28/31 (90%) |
+| Business-term questions | 7/9 (78%) |
+| Mean tool calls per question | 3.8 |
+| Questions with a SQL error | 0 of 31 |
+| Tokens per question | about 14,300, of which 86% of the input was read from the provider's cache |
+| Latency p50 / p95 | 9.6 s / 21.4 s |
+| Cost | not recorded: no prices were configured |
+
+All thirteen `scd2`, `snapshot`, `unanswerable` and `ambiguous` dev questions were answered correctly, including the ones built on the traps in §2. The three failures are not modelling errors:
+
+- `accumulating-02` and `accumulating-03`: the right query, but with `ROUND(..., 2)` and `ROUND(..., 4)` in the final SQL, so the result differs from the unrounded gold values. A presentation choice the contract does not yet forbid.
+- `time-01` ("last month"): the model read it as the last month with data, December 2025, and said so in its assumptions. The gold reading is November: the last day with data is "today". The domain note states that rule without spelling out this case.
+
+One change was made before this run, from a three-question smoke test: the model answered "how many sales lines were voided" with the right number but handed in a two-row breakdown as its final SQL. The `answer` tool and the prompt now say the final SQL must return only what was asked.
+
+Limits of this number: one run, one model, the dev split only, and the prompt was adjusted once against a dev question. The held-out split has not been run. The held-out `time` questions do not include a relative date ("last month"), so that reading is only measured on dev.
 
 ## 8. Variants to compare
 

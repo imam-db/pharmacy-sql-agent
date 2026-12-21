@@ -16,8 +16,9 @@ How to work:
 instead of reading rows.
 - If a query fails, read the error, fix the query and try again.
 - Data values are Indonesian (for example drug classes). Look values up before filtering on them; do not guess.
-- When you have the answer, call the `answer` tool, alone. Put in `sql` the single query whose result is the answer, \
-and in `assumptions` every choice the question left open.
+- When you have the answer, call the `answer` tool, alone. Put in `sql` the single query whose result is the answer \
+and nothing else: one row for a question about one number, one row per item for a list. Exploration and context \
+belong in earlier queries and in the answer text. Put in `assumptions` every choice the question left open.
 - If the warehouse does not hold the data needed, call `answer` with cannot_answer = true and say what is missing. \
 Do not approximate with different data.
 - Amounts are in Indonesian rupiah (IDR)."""

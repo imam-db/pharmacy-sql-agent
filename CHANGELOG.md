@@ -2,12 +2,28 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | First evaluation run against a real model: variant B, dev split, 28/31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T055103Z-B-dev.md) |
 | 2026-12-21 | – | Phase 3: evaluation set, scorer, runner; guard fix for two connections | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Phase 2: tools, agent loop, provider-neutral client, CLI, traces | [spec §4](docs/specs/text-to-sql-agent.md#4-tools), [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Decision: provider-neutral LLM interface | [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — First run against a real model
+
+### Added
+
+- `evals/results/20261221T055103Z-B-dev.md` and `.json`: variant B on the dev split with `deepseek-v4.1-flash-1017`. 28 of 31 correct (90%), no SQL errors, 3.8 tool calls and about 14,300 tokens per question, p50 latency 9.6 s. Cost not recorded (no prices configured).
+
+### Changed
+
+- The `answer` tool and the system prompt now say the final SQL must return only what was asked (one row for one number), after a smoke test in which the model handed in a breakdown as its final query.
+- Spec §4 and §7 record the run, its three failures (two rounded results, one reading of "last month") and the limits of the number. Roadmap: phase 4 in progress.
+
+### Not done
+
+- Variants A, C, D and E and the held-out split have not been run. The three failures have not been acted on.
 
 ## 2026-12-21 — Phase 3: the evaluation
 
