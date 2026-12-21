@@ -518,7 +518,7 @@ Tests: the export validates against its contract; every recorded run in it refer
 - Recorded runs are picked by hand in `export/recorded_runs.yml`: six successes (one of them a recovery from a SQL error), two wrong answers and one run that ran out of steps. Their traces are copied to `export/traces/` because `runs/` is not committed. The script refuses a held-out question, and a test checks that no held-out question text is in the export; failed held-out questions appear by id only.
 - Difference from the plan above: the comparison covers variants F, A, G, B and D, not A to E. Variants C (smaller model) and E (glossary) were not run. Cost per question is absent because no prices were configured.
 
-**Not done**: the page itself. It will be built by the warehouse site ([ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)).
+The page is live at [warehouse.vvizh.com/pharmacy/agent/](https://warehouse.vvizh.com/pharmacy/agent/), built by the warehouse site ([ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)). A live demo is a separate, proposed piece of work: [live-demo.md](live-demo.md).
 
 ## 11. Done criteria
 

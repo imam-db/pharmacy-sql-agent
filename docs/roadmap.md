@@ -9,7 +9,21 @@ Technical detail: [specs/text-to-sql-agent.md](specs/text-to-sql-agent.md).
 | 2 | Tools, agent loop, CLI, fake-client tests | Done |
 | 3 | Evaluation set, scorer, runner | Done: 50 questions with verified gold SQL |
 | 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | In progress: on the dev split, three runs each at temperature 0 with one model, A scores 30, 30, 29 of 31, B 31, 31, 31 and D 31, 30, 31. On the held-out split A, B and D all score 19/19 in three runs each: the evaluation is at its ceiling and cannot rank the variants on accuracy. On the dev split of a harder set (14 questions), A scores 13, 13, 12, B 14, 13, 14 and D 14, 14, 14: no separation on accuracy there either. Variants F and G (schema card without the dbt documentation) show what it is worth: without it and without notes the agent runs out of steps on the scd2 questions; the notes alone make up for it. Hard held-out split run for A, B, D, F, G: with one mis-scored question corrected, F 79%, A 90%, G 95%, B 98%, D 100% of 42 answers. Variants C (smaller model) and E (glossary) not run |
-| 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | In progress: README and the export (`export/agent.json`) done. The repo is public at github.com/imam-db/pharmacy-sql-agent and CI passes there. The page and the card are not done: the page is planned for warehouse.vvizh.com and needs a spec in that repo |
+| 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | Done: README, the export (`export/agent.json`), the page at [warehouse.vvizh.com/pharmacy/agent/](https://warehouse.vvizh.com/pharmacy/agent/) ([ADR 0004](adr/0004-results-page-on-the-warehouse-site.md)) and the card on vvizh.com, all on 2026-12-21 |
+
+## Live demo (in progress)
+
+A form on the agent page that runs the agent on a visitor's question. Spec: [specs/live-demo.md](specs/live-demo.md); decision: [ADR 0005](adr/0005-a-demo-service-that-runs-the-evaluated-agent.md).
+
+| Step | Scope | Status |
+| --- | --- | --- |
+| 0 | Decisions and ADRs | Partly: build it, approach A (ADR 0005). Open: host, budget and price, storing questions, Turnstile; ADRs in the other two repos |
+| 1 | Marts-only DuckDB artefact from pharmacy-warehouse | Script written there and the file built locally; all 50 gold queries run on it. Published as release [`marts-v1`](https://github.com/imam-db/pharmacy-warehouse/releases/tag/marts-v1) |
+| 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model, and one real question through the local service (8,845 tokens, 7.0 s) |
+| 3 | Container image and deploy | Host: Cloudflare Containers (ADR 0006). `Dockerfile` written, not built or deployed |
+| 4 | Front door Worker | Written in `frontdoor/`, 28 tests in Node, configuration validated. Not deployed |
+| 5 | Form on the agent page | Not started |
+| 6–7 | Hand tests, launch with a low budget, write-up | Not started |
 
 ## Future work (not scheduled)
 

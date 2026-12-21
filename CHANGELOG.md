@@ -2,6 +2,10 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo, steps 3 and 4: `Dockerfile`, front door Worker with a Durable Object that owns the container; host is Cloudflare Containers (ADR 0006). Not deployed | [spec §4.3](docs/specs/live-demo.md), [ADR 0006](docs/adr/0006-the-demo-runs-on-cloudflare-containers.md) |
+| 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo spec: hosts compared (Cloud Run, Cloudflare Containers, Fly.io); Cloud Run proposed | [spec §12.1](docs/specs/live-demo.md) |
+| 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo, step 2: `service/` runs the agent on one question and streams its steps; ADR 0005; 278 tests | [spec](docs/specs/live-demo.md), [ADR 0005](docs/adr/0005-a-demo-service-that-runs-the-evaluated-agent.md) |
+| 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Spec (draft) for a live demo; roadmap: phase 5 done, the page and the portfolio card are live | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Export: `version` renamed to `schema_version: "1.0"` | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | ADR 0004: the results page lives on warehouse.vvizh.com | [ADR 0004](docs/adr/0004-results-page-on-the-warehouse-site.md) |
 | 2026-12-21 | – | Repository published; first CI run passes | – |
@@ -21,6 +25,47 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Front door and image
+
+### Added
+
+- `frontdoor/`: the Cloudflare Worker in front of the demo. In order: kill switch (`DEMO_OPEN`, closed unless exactly `true`), origin, request body, Turnstile, five questions per visitor per day, 100 per day in total, then the service. A refusal is a normal response with a message the page can show.
+- A Durable Object, `Demo`, keeps the counters and owns the container. The container has no address of its own. The shared secret is made at each container start.
+- `Dockerfile` and `.dockerignore`: the service with the marts file, downloaded at build time and pinned by checksum. Runs as a non-root user.
+- `wrangler.jsonc`, `package.json`: Wrangler, TypeScript and Vitest for the Worker only. `npm test` (28 tests), `npm run typecheck`. CI runs both.
+- ADR 0006: Cloudflare Containers as the host, chosen by the owner over the proposed Cloud Run.
+
+### Not done
+
+- Nothing is deployed and the image was never built: the owner's laptop has no Docker, so the first build is on Workers Builds. Starting the container and streaming through the Durable Object are untested until then.
+- The marts file the image downloads was published the same day as pharmacy-warehouse release [`marts-v1`](https://github.com/imam-db/pharmacy-warehouse/releases/tag/marts-v1); the public download matches the pinned checksum.
+
+## 2026-12-21 — Demo service
+
+### Added
+
+- `service/`: an HTTP service for the live demo. `POST /ask` runs the agent on one question and streams `step`, `answer` or `error`, and `usage` as server-sent events; `GET /health`. Standard library only. Start it locally with `python -m service --local`.
+- The loop is unchanged: the service wraps the toolbox to report steps and the model client to enforce a 60-second deadline. It runs variant D with a 60,000-token budget, questions of at most 300 characters, and at most two requests at once.
+- A shared secret is required unless started with `--local`, which listens on 127.0.0.1 only. Errors shown to a visitor come from a fixed list: nothing from the provider, the file system or a traceback. The log has counts and no question text.
+- `agent/steps.py`: step shaping shared by the export and the service. The export's output is byte for byte the same.
+- ADR 0005: the service runs the evaluated agent on the server; SQL in the browser was rejected.
+- `tests/test_service.py`: 28 tests with a scripted model, over real sockets for the HTTP part.
+
+### Not done
+
+- Run against a real model once, locally (one question: one tool call, 8,845 tokens, 7.0 seconds). Not deployed, no front door, no form on the page. The host, the budget, storing questions and the challenge are still the owner's to decide (spec §12).
+
+## 2026-12-21 — Spec for a live demo
+
+### Added
+
+- `docs/specs/live-demo.md` (draft): a form on the agent page that runs the agent on a visitor's question. It proposes a service that runs the evaluated agent unchanged behind a front door with a challenge, per-visitor limits, a daily budget and a kill switch, and lists the decisions the owner has to make first. Nothing is built.
+
+### Changed
+
+- Roadmap: phase 5 is done. The results page is live at warehouse.vvizh.com/pharmacy/agent/ and the portfolio card is on vvizh.com.
+- Agent spec §10 points at the live page.
 
 ## 2026-12-21 — Export version key
 

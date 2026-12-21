@@ -1,0 +1,18 @@
+{
+  "name": "pharmacy-sql-agent-demo",
+  "private": true,
+  "type": "module",
+  "description": "Front door Worker for the live demo. The agent itself is Python; see README.md.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p frontdoor",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.1"
+  }
+}
