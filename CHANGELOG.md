@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Hard set, dev split, variants A, B, D, three runs each | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard question set: 28 questions, `--set hard` | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Held-out split, variants A, B, D, three runs each: 19/19 everywhere | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variant D, three dev runs: 31, 30, 31 of 31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -14,6 +15,17 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Hard set, dev split
+
+### Added
+
+- Nine reports in `evals/results/` (`*-hard-dev`): variant A scores 13, 13 and 12 of 14; B 14, 13 and 14; D 14 three times. About a third more tool calls and tokens per question than the first set.
+
+### Found
+
+- The hard set does not separate the variants on accuracy either. The one stable difference: without the domain notes, "last month" is read as December.
+- No prompt change was made from these runs. The hard held-out split has not been run.
 
 ## 2026-12-21 — Hard question set
 

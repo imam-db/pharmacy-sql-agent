@@ -8,7 +8,7 @@ Technical detail: [specs/text-to-sql-agent.md](specs/text-to-sql-agent.md).
 | 1 | SQL guard, read-only connection, schema card script, tests | Done (tests pass locally; CI not yet run, the repo has no remote) |
 | 2 | Tools, agent loop, CLI, fake-client tests | Done |
 | 3 | Evaluation set, scorer, runner | Done: 50 questions with verified gold SQL |
-| 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | In progress: on the dev split, three runs each at temperature 0 with one model, A scores 30, 30, 29 of 31, B 31, 31, 31 and D 31, 30, 31. On the held-out split A, B and D all score 19/19 in three runs each: the evaluation is at its ceiling and cannot rank the variants on accuracy. A hard set of 28 questions is written and verified, not yet run. Variants C and E not run |
+| 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | In progress: on the dev split, three runs each at temperature 0 with one model, A scores 30, 30, 29 of 31, B 31, 31, 31 and D 31, 30, 31. On the held-out split A, B and D all score 19/19 in three runs each: the evaluation is at its ceiling and cannot rank the variants on accuracy. On the dev split of a harder set (14 questions), A scores 13, 13, 12, B 14, 13, 14 and D 14, 14, 14: no separation on accuracy there either. Hard held-out split, variants C and E not run |
 | 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | Not started |
 
 ## Future work (not scheduled)

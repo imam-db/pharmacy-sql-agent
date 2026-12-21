@@ -388,7 +388,25 @@ How it was checked, without a model:
 
 Known weaknesses: the questions are again by the same author, who had seen the schema and every earlier result; they are harder in structure, not in vocabulary, and still in English. Where a row could be labelled several ways (a week, a month), the gold query returns the figures only, which accepts an answer with wrong labels and right figures.
 
-**Not yet run** against a model.
+**Not yet run** on its held-out split.
+
+### Hard set, dev split: variants A, B and D, three runs each
+
+Model `deepseek-v4.1-flash-1017`, temperature 0, 2026-12-21. Nothing was changed between writing the set and these runs. Reports: `evals/results/*-hard-dev.md`.
+
+| Variant | Run 1 | Run 2 | Run 3 | Failures | Mean tool calls | Tokens per question | Latency p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A: schema card only | 13/14 | 13/14 | 12/14 | `hard-snapshot-01` in all three; `hard-accumulating-01` once | 5.5 | about 19,900 | 13.1 to 15.6 s |
+| B: A plus domain notes | 14/14 | 13/14 | 14/14 | `hard-join-08` once | 4.8 | about 18,800 | 12.5 to 13.0 s |
+| D: B without `describe_table` | 14/14 | 14/14 | 14/14 | none | 3.6 | about 17,700 | 10.1 to 11.4 s |
+
+- **The harder questions cost more and are still answered**: about a third more tool calls and tokens than the first set, and 39 of 42 answers right with the domain notes (B and D together).
+- **The one stable difference between variants is the same as before**: without the domain notes, "last month" is read as December (`hard-snapshot-01`, three runs of three). On relative dates the notes are worth something; nowhere else is a difference visible.
+- **The two other failures are about the shape of the answer, not the figure**: a full ranking handed in where one number was asked (`hard-accumulating-01`), and a write-off returned as a negative number where the question asked for a positive one (`hard-join-08`). Each happened once in three runs.
+- **This set does not separate the variants on accuracy either.** With this model, a 12-table warehouse and its dbt descriptions, questions of this kind are close to solved. That is a finding about the task, not only about the agent: the documentation the warehouse already had does most of the work.
+- No prompt change was made from these failures.
+
+What could still be learned: a smaller model (variant C), a variant without the dbt descriptions, and questions written by someone who has not seen the schema.
 
 ## 8. Variants to compare
 
