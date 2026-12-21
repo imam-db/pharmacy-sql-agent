@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | First deploy: the repo is connected to Workers Builds (pushes to `main` now deploy); Worker live at `https://pharmacy-sql-agent-demo.imam0067.workers.dev` with the demo closed; image built. Container not started yet | [spec §10](docs/specs/live-demo.md) |
 | 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo, steps 3 and 4: `Dockerfile`, front door Worker with a Durable Object that owns the container; host is Cloudflare Containers (ADR 0006). Not deployed | [spec §4.3](docs/specs/live-demo.md), [ADR 0006](docs/adr/0006-the-demo-runs-on-cloudflare-containers.md) |
 | 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo spec: hosts compared (Cloud Run, Cloudflare Containers, Fly.io); Cloud Run proposed | [spec §12.1](docs/specs/live-demo.md) |
 | 2026-12-21 | [#1](https://github.com/imam-db/pharmacy-sql-agent/pull/1) | Live demo, step 2: `service/` runs the agent on one question and streams its steps; ADR 0005; 278 tests | [spec](docs/specs/live-demo.md), [ADR 0005](docs/adr/0005-a-demo-service-that-runs-the-evaluated-agent.md) |

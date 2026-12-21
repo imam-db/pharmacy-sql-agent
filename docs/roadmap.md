@@ -20,8 +20,8 @@ A form on the agent page that runs the agent on a visitor's question. Spec: [spe
 | 0 | Decisions and ADRs | Partly: build it, approach A (ADR 0005). Open: host, budget and price, storing questions, Turnstile; ADRs in the other two repos |
 | 1 | Marts-only DuckDB artefact from pharmacy-warehouse | Script written there and the file built locally; all 50 gold queries run on it. Published as release [`marts-v1`](https://github.com/imam-db/pharmacy-warehouse/releases/tag/marts-v1) |
 | 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model, and one real question through the local service (8,845 tokens, 7.0 s) |
-| 3 | Container image and deploy | Host: Cloudflare Containers (ADR 0006). `Dockerfile` written, not built or deployed |
-| 4 | Front door Worker | Written in `frontdoor/`, 28 tests in Node, configuration validated. Not deployed |
+| 3 | Container image and deploy | Host: Cloudflare Containers (ADR 0006). Deployed 2026-12-21 by Workers Builds to `https://pharmacy-sql-agent-demo.imam0067.workers.dev`: the image built on the first try. The container has not been started yet (no secrets, demo closed) |
+| 4 | Front door Worker | Deployed with the demo closed. Checked live: `/status`, 404, 403 without or with a foreign origin, the closed refusal, CORS preflight |
 | 5 | Form on the agent page | Not started |
 | 6–7 | Hand tests, launch with a low budget, write-up | Not started |
 
