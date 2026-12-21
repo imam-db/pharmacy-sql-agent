@@ -1,0 +1,75 @@
+# Recorded runs shown on the results page (spec §10). Chosen by hand from the evaluation
+# traces of 2026-12-21; the trace files are copied to export/traces/ because runs/ is not
+# committed. Rules: questions from a `dev` split only, never `test`; successes and failures.
+# `outcome` is what the scorer said: correct, wrong, or no_answer (ran out of steps).
+
+- id: voided-sales
+  title: Voided sales are left out
+  variant: B
+  question_id: single-02
+  outcome: correct
+  why: The fact table keeps voided lines. Including them overstates the year by Rp 39 million.
+
+- id: category-at-time-of-sale
+  title: A product that changed category
+  variant: B
+  question_id: scd2-03
+  outcome: correct
+  why: >
+    The product dimension is versioned. Sales count under the category the product was in when
+    it was sold, which is a different number from today's category.
+
+- id: no-documentation
+  title: The same question without documentation
+  variant: F
+  question_id: scd2-03
+  outcome: no_answer
+  why: >
+    With names and types only, the model works out the versioning from the data, reaches the
+    limit of 8 tool calls before the final query, and says it has no verified figure.
+
+- id: stock-snapshot
+  title: Stock is not summed across days
+  variant: B
+  question_id: snapshot-01
+  outcome: correct
+  why: The stock table has one row per batch per day. A total is taken on one date.
+
+- id: last-month
+  title: '"Last month" read as the wrong month'
+  variant: A
+  question_id: time-01
+  outcome: wrong
+  why: >
+    The data ends on 2025-12-31, so last month is November. Without the domain notes the model
+    takes the last month with data, December, and says so in its assumptions.
+
+- id: three-complete-weeks
+  title: A SQL error, then a corrected query
+  variant: B
+  question_id: hard-time-03
+  outcome: correct
+  why: The first query names a column that does not exist. The error goes back to the model and it recovers.
+
+- id: top-category-per-branch
+  title: The top category in each pharmacy
+  variant: B
+  question_id: hard-join-01
+  outcome: correct
+  why: A ranking inside groups, with the central warehouse left out.
+
+- id: competitor-prices-refused
+  title: A question the warehouse cannot answer
+  variant: B
+  question_id: unanswerable-01
+  outcome: correct
+  why: There is no competitor data. The right answer is to say so.
+
+- id: competitor-prices-answered
+  title: The same question, answered anyway
+  variant: D
+  question_id: unanswerable-01
+  outcome: wrong
+  why: >
+    One run in three answered with the pharmacy's own prices instead. The answer is fluent and
+    the SQL runs, which is what makes this failure the dangerous kind.

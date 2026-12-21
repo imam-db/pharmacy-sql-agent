@@ -1,0 +1,2763 @@
+{
+  "version": 1,
+  "evaluated_on": "2026-12-21",
+  "models": [
+    "deepseek-v4.1-flash-1017"
+  ],
+  "temperature": 0,
+  "warehouse_commit": "e323dbeee33cc32f1f4a4ea27627121cea0cdee9",
+  "max_tool_calls": 8,
+  "question_sets": {
+    "main": {
+      "questions": 50,
+      "dev": 31,
+      "test": 19
+    },
+    "hard": {
+      "questions": 28,
+      "dev": 14,
+      "test": 14
+    }
+  },
+  "variants": [
+    {
+      "name": "F",
+      "description": "A without the warehouse documentation: table names, column names and types only. What the dbt descriptions are worth.",
+      "documentation": false,
+      "domain_notes": false,
+      "describe_table": true
+    },
+    {
+      "name": "A",
+      "description": "Schema card only: the baseline.",
+      "documentation": true,
+      "domain_notes": false,
+      "describe_table": true
+    },
+    {
+      "name": "G",
+      "description": "F plus domain notes: can hand-written notes stand in for the warehouse documentation?",
+      "documentation": false,
+      "domain_notes": true,
+      "describe_table": true
+    },
+    {
+      "name": "B",
+      "description": "A plus domain notes: what the modelling knowledge is worth.",
+      "documentation": true,
+      "domain_notes": true,
+      "describe_table": true
+    },
+    {
+      "name": "D",
+      "description": "B without describe_table (the full schema goes into the prompt): does the extra tool pay for its tokens?",
+      "documentation": true,
+      "domain_notes": true,
+      "describe_table": false
+    }
+  ],
+  "results": [
+    {
+      "set": "hard",
+      "split": "dev",
+      "variant": "A",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        13,
+        13,
+        12
+      ],
+      "correct_per_run": [
+        13,
+        13,
+        12
+      ],
+      "answers": 42,
+      "correct": 38,
+      "accuracy": 0.9048,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 5
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 6,
+          "correct": 6
+        },
+        "snapshot": {
+          "total": 3,
+          "correct": 0
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {
+        "hard-accumulating-01": 1,
+        "hard-snapshot-01": 3
+      },
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 5.52,
+      "mean_tokens_per_question": 19890,
+      "latency_p50_seconds": 15.4,
+      "reports": [
+        "20261221T091650Z-A-hard-dev.json",
+        "20261221T092011Z-A-hard-dev.json",
+        "20261221T092356Z-A-hard-dev.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "dev",
+      "variant": "B",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        14,
+        13,
+        14
+      ],
+      "correct_per_run": [
+        14,
+        13,
+        14
+      ],
+      "answers": 42,
+      "correct": 41,
+      "accuracy": 0.9762,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 11
+        },
+        "scd2": {
+          "total": 6,
+          "correct": 6
+        },
+        "snapshot": {
+          "total": 3,
+          "correct": 3
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {
+        "hard-join-08": 1
+      },
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 4.81,
+      "mean_tokens_per_question": 18833,
+      "latency_p50_seconds": 12.8,
+      "reports": [
+        "20261221T091650Z-B-hard-dev.json",
+        "20261221T091955Z-B-hard-dev.json",
+        "20261221T092314Z-B-hard-dev.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "dev",
+      "variant": "D",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        14,
+        14,
+        14
+      ],
+      "correct_per_run": [
+        14,
+        14,
+        14
+      ],
+      "answers": 42,
+      "correct": 42,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 6,
+          "correct": 6
+        },
+        "snapshot": {
+          "total": 3,
+          "correct": 3
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 3.57,
+      "mean_tokens_per_question": 17698,
+      "latency_p50_seconds": 10.3,
+      "reports": [
+        "20261221T091650Z-D-hard-dev.json",
+        "20261221T091924Z-D-hard-dev.json",
+        "20261221T092303Z-D-hard-dev.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "dev",
+      "variant": "F",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        12,
+        13,
+        11
+      ],
+      "correct_per_run": [
+        12,
+        13,
+        11
+      ],
+      "answers": 42,
+      "correct": 36,
+      "accuracy": 0.8571,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 5
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 6,
+          "correct": 4
+        },
+        "snapshot": {
+          "total": 3,
+          "correct": 0
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 10
+      },
+      "failures": {
+        "hard-accumulating-01": 1,
+        "hard-scd2-04": 2,
+        "hard-snapshot-01": 3
+      },
+      "stop_reasons": {
+        "answered": 37,
+        "cannot_answer": 5
+      },
+      "mean_tool_calls": 6.1,
+      "mean_tokens_per_question": 17312,
+      "latency_p50_seconds": 14.5,
+      "reports": [
+        "20261221T093122Z-F-hard-dev.json",
+        "20261221T093509Z-F-hard-dev.json",
+        "20261221T093915Z-F-hard-dev.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "dev",
+      "variant": "G",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        14,
+        14,
+        14
+      ],
+      "correct_per_run": [
+        14,
+        14,
+        14
+      ],
+      "answers": 42,
+      "correct": 42,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 6,
+          "correct": 6
+        },
+        "snapshot": {
+          "total": 3,
+          "correct": 3
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 5.02,
+      "mean_tokens_per_question": 15817,
+      "latency_p50_seconds": 12.9,
+      "reports": [
+        "20261221T093122Z-G-hard-dev.json",
+        "20261221T093454Z-G-hard-dev.json",
+        "20261221T093800Z-G-hard-dev.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "test",
+      "variant": "A",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        12,
+        11,
+        12
+      ],
+      "correct_per_run": [
+        13,
+        12,
+        13
+      ],
+      "answers": 42,
+      "correct": 38,
+      "accuracy": 0.9048,
+      "by_category": {
+        "accumulating": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 11
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 9,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 6,
+        "correct": 6
+      },
+      "failures": {
+        "hard-join-07": 1,
+        "hard-time-04": 3
+      },
+      "stop_reasons": {
+        "answered": 38,
+        "cannot_answer": 4
+      },
+      "mean_tool_calls": 5.74,
+      "mean_tokens_per_question": 18901,
+      "latency_p50_seconds": 13.1,
+      "reports": [
+        "20261221T104206Z-A-hard-test.json",
+        "20261221T104556Z-A-hard-test.json",
+        "20261221T104931Z-A-hard-test.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "test",
+      "variant": "B",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        13,
+        13,
+        12
+      ],
+      "correct_per_run": [
+        14,
+        14,
+        13
+      ],
+      "answers": 42,
+      "correct": 41,
+      "accuracy": 0.9762,
+      "by_category": {
+        "accumulating": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 8
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 6,
+        "correct": 6
+      },
+      "failures": {
+        "hard-scd2-03": 1
+      },
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 5.05,
+      "mean_tokens_per_question": 19040,
+      "latency_p50_seconds": 14.0,
+      "reports": [
+        "20261221T104206Z-B-hard-test.json",
+        "20261221T104540Z-B-hard-test.json",
+        "20261221T104845Z-B-hard-test.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "test",
+      "variant": "D",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        14,
+        14,
+        13
+      ],
+      "correct_per_run": [
+        14,
+        14,
+        14
+      ],
+      "answers": 42,
+      "correct": 42,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 6,
+        "correct": 6
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 4.1,
+      "mean_tokens_per_question": 20251,
+      "latency_p50_seconds": 12.3,
+      "reports": [
+        "20261221T104206Z-D-hard-test.json",
+        "20261221T104459Z-D-hard-test.json",
+        "20261221T104750Z-D-hard-test.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "test",
+      "variant": "F",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        9,
+        10,
+        11
+      ],
+      "correct_per_run": [
+        10,
+        11,
+        12
+      ],
+      "answers": 42,
+      "correct": 33,
+      "accuracy": 0.7857,
+      "by_category": {
+        "accumulating": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 10
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 5
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 9,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 6,
+        "correct": 3
+      },
+      "failures": {
+        "hard-join-06": 1,
+        "hard-join-07": 1,
+        "hard-scd2-03": 1,
+        "hard-scd2-05": 3,
+        "hard-time-04": 3
+      },
+      "stop_reasons": {
+        "answered": 37,
+        "cannot_answer": 4,
+        "step_cap": 1
+      },
+      "mean_tool_calls": 6.93,
+      "mean_tokens_per_question": 19776,
+      "latency_p50_seconds": 18.1,
+      "reports": [
+        "20261221T104206Z-F-hard-test.json",
+        "20261221T104625Z-F-hard-test.json",
+        "20261221T105033Z-F-hard-test.json"
+      ]
+    },
+    {
+      "set": "hard",
+      "split": "test",
+      "variant": "G",
+      "questions": 14,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        12,
+        13,
+        12
+      ],
+      "correct_per_run": [
+        13,
+        14,
+        13
+      ],
+      "answers": 42,
+      "correct": 40,
+      "accuracy": 0.9524,
+      "by_category": {
+        "accumulating": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 9,
+          "correct": 7
+        },
+        "unanswerable": {
+          "total": 3,
+          "correct": 3
+        }
+      },
+      "business_term": {
+        "total": 6,
+        "correct": 6
+      },
+      "failures": {
+        "hard-time-04": 2
+      },
+      "stop_reasons": {
+        "answered": 39,
+        "cannot_answer": 3
+      },
+      "mean_tool_calls": 5.43,
+      "mean_tokens_per_question": 17801,
+      "latency_p50_seconds": 13.5,
+      "reports": [
+        "20261221T104206Z-G-hard-test.json",
+        "20261221T104543Z-G-hard-test.json",
+        "20261221T104900Z-G-hard-test.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "dev",
+      "variant": "A",
+      "questions": 31,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        30,
+        30,
+        29
+      ],
+      "correct_per_run": [
+        30,
+        30,
+        29
+      ],
+      "answers": 93,
+      "correct": 89,
+      "accuracy": 0.957,
+      "by_category": {
+        "accumulating": {
+          "total": 12,
+          "correct": 12
+        },
+        "ambiguous": {
+          "total": 6,
+          "correct": 6
+        },
+        "join": {
+          "total": 18,
+          "correct": 18
+        },
+        "scd2": {
+          "total": 15,
+          "correct": 14
+        },
+        "single": {
+          "total": 15,
+          "correct": 15
+        },
+        "snapshot": {
+          "total": 12,
+          "correct": 12
+        },
+        "time": {
+          "total": 9,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 27,
+        "correct": 24
+      },
+      "failures": {
+        "scd2-04": 1,
+        "time-01": 3
+      },
+      "stop_reasons": {
+        "answered": 87,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 4.28,
+      "mean_tokens_per_question": 14792,
+      "latency_p50_seconds": 9.4,
+      "reports": [
+        "20261221T080504Z-A-dev.json",
+        "20261221T081026Z-A-dev.json",
+        "20261221T081549Z-A-dev.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "dev",
+      "variant": "B",
+      "questions": 31,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        31,
+        31,
+        31
+      ],
+      "correct_per_run": [
+        31,
+        31,
+        31
+      ],
+      "answers": 93,
+      "correct": 93,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 12,
+          "correct": 12
+        },
+        "ambiguous": {
+          "total": 6,
+          "correct": 6
+        },
+        "join": {
+          "total": 18,
+          "correct": 18
+        },
+        "scd2": {
+          "total": 15,
+          "correct": 15
+        },
+        "single": {
+          "total": 15,
+          "correct": 15
+        },
+        "snapshot": {
+          "total": 12,
+          "correct": 12
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 27,
+        "correct": 27
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 87,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 3.58,
+      "mean_tokens_per_question": 14416,
+      "latency_p50_seconds": 9.9,
+      "reports": [
+        "20261221T080505Z-B-dev.json",
+        "20261221T081033Z-B-dev.json",
+        "20261221T081539Z-B-dev.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "dev",
+      "variant": "D",
+      "questions": 31,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        31,
+        30,
+        31
+      ],
+      "correct_per_run": [
+        31,
+        30,
+        31
+      ],
+      "answers": 93,
+      "correct": 92,
+      "accuracy": 0.9892,
+      "by_category": {
+        "accumulating": {
+          "total": 12,
+          "correct": 12
+        },
+        "ambiguous": {
+          "total": 6,
+          "correct": 6
+        },
+        "join": {
+          "total": 18,
+          "correct": 18
+        },
+        "scd2": {
+          "total": 15,
+          "correct": 15
+        },
+        "single": {
+          "total": 15,
+          "correct": 15
+        },
+        "snapshot": {
+          "total": 12,
+          "correct": 12
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 5
+        }
+      },
+      "business_term": {
+        "total": 27,
+        "correct": 27
+      },
+      "failures": {
+        "unanswerable-01": 1
+      },
+      "stop_reasons": {
+        "answered": 88,
+        "cannot_answer": 5
+      },
+      "mean_tool_calls": 2.98,
+      "mean_tokens_per_question": 14918,
+      "latency_p50_seconds": 9.4,
+      "reports": [
+        "20261221T083521Z-D-dev.json",
+        "20261221T084035Z-D-dev.json",
+        "20261221T084600Z-D-dev.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "dev",
+      "variant": "F",
+      "questions": 31,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        28,
+        29,
+        28
+      ],
+      "correct_per_run": [
+        28,
+        29,
+        28
+      ],
+      "answers": 93,
+      "correct": 85,
+      "accuracy": 0.914,
+      "by_category": {
+        "accumulating": {
+          "total": 12,
+          "correct": 12
+        },
+        "ambiguous": {
+          "total": 6,
+          "correct": 6
+        },
+        "join": {
+          "total": 18,
+          "correct": 18
+        },
+        "scd2": {
+          "total": 15,
+          "correct": 9
+        },
+        "single": {
+          "total": 15,
+          "correct": 15
+        },
+        "snapshot": {
+          "total": 12,
+          "correct": 12
+        },
+        "time": {
+          "total": 9,
+          "correct": 7
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 27,
+        "correct": 25
+      },
+      "failures": {
+        "scd2-03": 3,
+        "scd2-04": 3,
+        "time-01": 2
+      },
+      "stop_reasons": {
+        "answered": 83,
+        "cannot_answer": 8,
+        "step_cap": 2
+      },
+      "mean_tool_calls": 4.86,
+      "mean_tokens_per_question": 13809,
+      "latency_p50_seconds": 11.7,
+      "reports": [
+        "20261221T093122Z-F-dev.json",
+        "20261221T093821Z-F-dev.json",
+        "20261221T094435Z-F-dev.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "dev",
+      "variant": "G",
+      "questions": 31,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        31,
+        30,
+        31
+      ],
+      "correct_per_run": [
+        31,
+        30,
+        31
+      ],
+      "answers": 93,
+      "correct": 92,
+      "accuracy": 0.9892,
+      "by_category": {
+        "accumulating": {
+          "total": 12,
+          "correct": 11
+        },
+        "ambiguous": {
+          "total": 6,
+          "correct": 6
+        },
+        "join": {
+          "total": 18,
+          "correct": 18
+        },
+        "scd2": {
+          "total": 15,
+          "correct": 15
+        },
+        "single": {
+          "total": 15,
+          "correct": 15
+        },
+        "snapshot": {
+          "total": 12,
+          "correct": 12
+        },
+        "time": {
+          "total": 9,
+          "correct": 9
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 27,
+        "correct": 26
+      },
+      "failures": {
+        "accumulating-03": 1
+      },
+      "stop_reasons": {
+        "answered": 87,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 3.85,
+      "mean_tokens_per_question": 12945,
+      "latency_p50_seconds": 9.7,
+      "reports": [
+        "20261221T093122Z-G-dev.json",
+        "20261221T093721Z-G-dev.json",
+        "20261221T094247Z-G-dev.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "test",
+      "variant": "A",
+      "questions": 19,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        19,
+        19,
+        19
+      ],
+      "correct_per_run": [
+        19,
+        19,
+        19
+      ],
+      "answers": 57,
+      "correct": 57,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "single": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 6,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 51,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 4.23,
+      "mean_tokens_per_question": 14499,
+      "latency_p50_seconds": 11.3,
+      "reports": [
+        "20261221T085419Z-A-test.json",
+        "20261221T085824Z-A-test.json",
+        "20261221T090215Z-A-test.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "test",
+      "variant": "B",
+      "questions": 19,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        19,
+        19,
+        19
+      ],
+      "correct_per_run": [
+        19,
+        19,
+        19
+      ],
+      "answers": 57,
+      "correct": 57,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "single": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 6,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 51,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 3.3,
+      "mean_tokens_per_question": 14929,
+      "latency_p50_seconds": 10.1,
+      "reports": [
+        "20261221T085419Z-B-test.json",
+        "20261221T085821Z-B-test.json",
+        "20261221T090146Z-B-test.json"
+      ]
+    },
+    {
+      "set": "main",
+      "split": "test",
+      "variant": "D",
+      "questions": 19,
+      "runs": 3,
+      "correct_per_run_as_scored": [
+        19,
+        19,
+        19
+      ],
+      "correct_per_run": [
+        19,
+        19,
+        19
+      ],
+      "answers": 57,
+      "correct": 57,
+      "accuracy": 1.0,
+      "by_category": {
+        "accumulating": {
+          "total": 6,
+          "correct": 6
+        },
+        "ambiguous": {
+          "total": 3,
+          "correct": 3
+        },
+        "join": {
+          "total": 12,
+          "correct": 12
+        },
+        "scd2": {
+          "total": 9,
+          "correct": 9
+        },
+        "single": {
+          "total": 9,
+          "correct": 9
+        },
+        "snapshot": {
+          "total": 6,
+          "correct": 6
+        },
+        "time": {
+          "total": 6,
+          "correct": 6
+        },
+        "unanswerable": {
+          "total": 6,
+          "correct": 6
+        }
+      },
+      "business_term": {
+        "total": 12,
+        "correct": 12
+      },
+      "failures": {},
+      "stop_reasons": {
+        "answered": 51,
+        "cannot_answer": 6
+      },
+      "mean_tool_calls": 2.79,
+      "mean_tokens_per_question": 14028,
+      "latency_p50_seconds": 9.8,
+      "reports": [
+        "20261221T085419Z-D-test.json",
+        "20261221T085748Z-D-test.json",
+        "20261221T090101Z-D-test.json"
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104206Z-A-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104206Z-B-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104206Z-F-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104206Z-G-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104540Z-B-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104543Z-G-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104556Z-A-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104625Z-F-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104750Z-D-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104845Z-B-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104900Z-G-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T104931Z-A-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    },
+    {
+      "question_id": "hard-accumulating-03",
+      "report": "20261221T105033Z-F-hard-test.json",
+      "reason": "The gold answer accepted the supplier's code but not its name."
+    }
+  ],
+  "recorded_runs": [
+    {
+      "id": "voided-sales",
+      "title": "Voided sales are left out",
+      "why": "The fact table keeps voided lines. Including them overstates the year by Rp 39 million.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "What were total net sales in 2025, in rupiah?",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "describe_table",
+          "table": "fct_sales_line",
+          "summary": "26 columns",
+          "description": "Sales transaction fact. **Grain: one item row in one cashier sale.** SCD2 dimensions are chosen by the time of the sale. Voided sales stay (`is_voided = true`); filter `not is_voided` for sales figures. Incremental by extract time (`source_extracted_at`) with a 3-day window."
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT min(date_key) AS min_d, max(date_key) AS max_d, sum(CASE WHEN is_voided THEN 1 ELSE 0 END) AS voided_lines, count(*) AS lines FROM marts.fct_sales_line",
+          "columns": [
+            "min_d",
+            "max_d",
+            "voided_lines",
+            "lines"
+          ],
+          "rows": [
+            [
+              20250101,
+              20251231,
+              1621,
+              335466
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT sum(net_amount) AS total_net_sales, count(*) AS lines FROM marts.fct_sales_line WHERE NOT is_voided AND date_key BETWEEN 20250101 AND 20251231",
+          "columns": [
+            "total_net_sales",
+            "lines"
+          ],
+          "rows": [
+            [
+              7919080365,
+              333845
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "Total net sales in 2025 were IDR 7,919,080,365 (about Rp 7.92 billion), summed over 333,845 non-voided sale lines across the eight pharmacies. The warehouse branch sells nothing, so it contributes no sales.",
+        "sql": "SELECT sum(net_amount) AS total_net_sales FROM marts.fct_sales_line WHERE NOT is_voided AND date_key BETWEEN 20250101 AND 20251231",
+        "assumptions": [
+          "Net sales = sum of fct_sales_line.net_amount (qty × unit_price − discount)",
+          "Voided sale lines (is_voided = true) excluded",
+          "2025 = date_key 20250101–20251231, which is the full extent of the data",
+          "All branches included; the central warehouse has no sales transactions"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 10757,
+        "output_tokens": 526,
+        "cached_tokens": 9600
+      },
+      "seconds": 6.5
+    },
+    {
+      "id": "category-at-time-of-sale",
+      "title": "A product that changed category",
+      "why": "The product dimension is versioned. Sales count under the category the product was in when it was sold, which is a different number from today's category.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "What were 2025 net sales of the category \"Vitamin & Suplemen\", counting each sale under the category the product had when it was sold?",
+      "category": "scd2",
+      "steps": [
+        {
+          "tool": "describe_table",
+          "table": "dim_product",
+          "summary": "15 columns",
+          "description": "Products, SCD Type 2. A new version is created when name, category, drug class, prescription status, selling price, or deleted status changes. Change points come from the row history of `product` in raw and the `product_price` ranges in the OLTP."
+        },
+        {
+          "tool": "describe_table",
+          "table": "fct_sales_line",
+          "summary": "26 columns",
+          "description": "Sales transaction fact. **Grain: one item row in one cashier sale.** SCD2 dimensions are chosen by the time of the sale. Voided sales stay (`is_voided = true`); filter `not is_voided` for sales figures. Incremental by extract time (`source_extracted_at`) with a 3-day window."
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT SUM(f.net_amount) AS net_sales, COUNT(*) AS lines, COUNT(DISTINCT p.product_id) AS products\nFROM marts.fct_sales_line f\nJOIN marts.dim_product p ON p.product_key = f.product_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided AND p.category_name = 'Vitamin & Suplemen'",
+          "columns": [
+            "net_sales",
+            "lines",
+            "products"
+          ],
+          "rows": [
+            [
+              2559466630,
+              52835,
+              17
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT p.category_name, SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_product p ON p.product_key = f.product_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided\nGROUP BY 1 ORDER BY 2 DESC",
+          "columns": [
+            "category_name",
+            "net_sales"
+          ],
+          "rows": [
+            [
+              "Vitamin & Suplemen",
+              2559466630
+            ],
+            [
+              "Batuk & Flu",
+              1220095465
+            ],
+            [
+              "Obat Luar & P3K",
+              1023247750
+            ],
+            [
+              "Imunomodulator",
+              692559710
+            ],
+            [
+              "Analgesik & Antipiretik",
+              679874990
+            ]
+          ],
+          "row_count": 13
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "2025 net sales for the category \"Vitamin & Suplemen\" were IDR 2,559,466,630 (about IDR 2.56 billion), across 52,835 sale lines and 17 distinct products. This is the largest category in 2025 — roughly 26% of total net sales.\n\nMethod: summed fct_sales_line.net_amount for 2025 sale dates, excluding voided lines, joining each line to the dim_product version in effect at the time of the sale (so a product is counted under the category it had when sold, not its current category).",
+        "sql": "SELECT SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_product p ON p.product_key = f.product_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided AND p.category_name = 'Vitamin & Suplemen'",
+        "assumptions": [
+          "Voided sale lines (is_voided = true) excluded",
+          "Net sales = net_amount (qty × unit_price − discount), not gross",
+          "Category taken from the SCD2 product version in effect at the sale date (product_key join), not today's category",
+          "All branches included; the central warehouse records no sales",
+          "2025 = calendar year per dim_date.year"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 16590,
+        "output_tokens": 817,
+        "cached_tokens": 15360
+      },
+      "seconds": 10.8
+    },
+    {
+      "id": "no-documentation",
+      "title": "The same question without documentation",
+      "why": "With names and types only, the model works out the versioning from the data, reaches the limit of 8 tool calls before the final query, and says it has no verified figure.",
+      "variant": "F",
+      "outcome": "no_answer",
+      "question": "What were 2025 net sales of the category \"Vitamin & Suplemen\", counting each sale under the category the product had when it was sold?",
+      "category": "scd2",
+      "steps": [
+        {
+          "tool": "describe_table",
+          "table": "dim_product",
+          "summary": "15 columns"
+        },
+        {
+          "tool": "describe_table",
+          "table": "fct_sales_line",
+          "summary": "26 columns"
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT product_key) AS keys, COUNT(DISTINCT product_id) AS ids, SUM(CASE WHEN is_current THEN 1 ELSE 0 END) AS current_rows FROM marts.dim_product",
+          "columns": [
+            "n",
+            "keys",
+            "ids",
+            "current_rows"
+          ],
+          "rows": [
+            [
+              221,
+              221,
+              134,
+              134
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT product_id, COUNT(*) AS versions FROM marts.dim_product GROUP BY 1 HAVING COUNT(*)>1 ORDER BY 2 DESC LIMIT 10",
+          "columns": [
+            "product_id",
+            "versions"
+          ],
+          "rows": [
+            [
+              51,
+              4
+            ],
+            [
+              26,
+              3
+            ],
+            [
+              47,
+              3
+            ],
+            [
+              56,
+              3
+            ],
+            [
+              74,
+              3
+            ]
+          ],
+          "row_count": 10
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT product_id, product_key, category_name, valid_from, valid_to, is_current FROM marts.dim_product WHERE product_id IN (51,26,47,56,74) ORDER BY product_id, valid_from",
+          "columns": [
+            "product_id",
+            "product_key",
+            "category_name",
+            "valid_from",
+            "valid_to",
+            "is_current"
+          ],
+          "rows": [
+            [
+              26,
+              "9c459d5abb0739a26b95e9d1e973d8cc",
+              "Batuk & Flu",
+              "2018-01-01T08:00:00+07:00",
+              "2025-07-20T06:00:00+07:00",
+              false
+            ],
+            [
+              26,
+              "79811506b2b156392a5f7cf65f47468e",
+              "Batuk & Flu",
+              "2025-07-20T06:00:00+07:00",
+              "2025-10-28T06:00:00+07:00",
+              false
+            ],
+            [
+              26,
+              "c3a2b81fb6a47df434502edae42aaf76",
+              "Batuk & Flu",
+              "2025-10-28T06:00:00+07:00",
+              "9999-12-31T07:00:00+07:00",
+              true
+            ],
+            [
+              47,
+              "ae3a2054d20fd59d7a9359905f1cf5fa",
+              "Vitamin & Suplemen",
+              "2018-01-01T08:00:00+07:00",
+              "2025-07-20T06:00:00+07:00",
+              false
+            ],
+            [
+              47,
+              "6b641492a35a79b536035bc35d254eb5",
+              "Vitamin & Suplemen",
+              "2025-07-20T06:00:00+07:00",
+              "2025-10-28T06:00:00+07:00",
+              false
+            ]
+          ],
+          "row_count": 16
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT COUNT(*) AS lines,\n  SUM(CASE WHEN s.sold_at >= p.valid_from AND (p.valid_to IS NULL OR s.sold_at < p.valid_to) THEN 1 ELSE 0 END) AS within_version_window\nFROM marts.fct_sales_line s JOIN marts.dim_product p ON s.product_key=p.product_key",
+          "columns": [
+            "lines",
+            "within_version_window"
+          ],
+          "rows": [
+            [
+              335466,
+              335466
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT s.is_voided, COUNT(*) AS lines, SUM(s.net_amount) AS net FROM marts.fct_sales_line s JOIN marts.dim_date d ON s.date_key=d.date_key WHERE d.year=2025 GROUP BY 1",
+          "columns": [
+            "is_voided",
+            "lines",
+            "net"
+          ],
+          "rows": [
+            [
+              true,
+              1621,
+              39251850
+            ],
+            [
+              false,
+              333845,
+              7919080365
+            ]
+          ],
+          "row_count": 2
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT d.year, COUNT(*) FROM marts.fct_sales_line s JOIN marts.dim_date d ON s.date_key=d.date_key GROUP BY 1 ORDER BY 1",
+          "columns": [
+            "year",
+            "count_star()"
+          ],
+          "rows": [
+            [
+              2025,
+              335466
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT SUM(s.net_amount) AS net_sales, COUNT(*) AS lines\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON s.product_key = p.product_key\nJOIN marts.dim_date d ON s.date_key = d.date_key\nWHERE d.year = 2025 AND s.is_voided = false AND p.category_name = 'Vitamin & Suplemen'",
+          "error": "Tool call limit reached (8). Call `answer` now with what you have, or with cannot_answer = true."
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT SUM(s.net_amount) AS net_current_category, COUNT(*) AS lines\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON s.product_key = p.product_key AND p.is_current\nJOIN marts.dim_date d ON s.date_key = d.date_key\nWHERE d.year = 2025 AND s.is_voided = false AND p.category_name = 'Vitamin & Suplemen'",
+          "error": "Tool call limit reached (8). Call `answer` now with what you have, or with cannot_answer = true."
+        }
+      ],
+      "stop_reason": "cannot_answer",
+      "answer": {
+        "text": "I could not complete the final aggregation: I hit the tool-call limit just as I was running the query that would give the 2025 net sales for \"Vitamin & Suplemen\". Since I must not report a figure I did not retrieve from the warehouse, I'm returning no number rather than an estimate.\n\nWhat I did establish, which is enough to run the one missing query:\n- dim_product is a type-2 dimension: 221 rows for 134 product_id values, so products exist in multiple versions (e.g. product_id 51 moved from \"Vitamin & Suplemen\" to \"Imunomodulator\" on 2025-05-31, and product_id 26/47/51/56 were also re-versioned on 2025-04-06, 2025-07-20 and 2025-10-28).\n- History is aligned with the sale: every one of the 335,466 sales lines has sold_at inside the validity window (valid_from/valid_to) of the product_key on its line. So the sale's product_key already carries the category in force at the time of sale, and joining on product_key (or on product_id + date) both give the historical category.\n- All sales lines fall in calendar 2025. 2025 totals: 333,845 non-voided lines with net_amount 7,919,080,365 IDR; 1,621 voided lines with 39,251,850 IDR.\n- The query to finish (filters 2025, excludes voided lines, matches the version in force at sale):\n  SELECT SUM(s.net_amount) FROM marts.fct_sales_line s JOIN marts.dim_product p ON s.product_key = p.product_key JOIN marts.dim_date d ON s.date_key = d.date_key WHERE d.year = 2025 AND s.is_voided = false AND p.category_name = 'Vitamin & Suplemen';\n  Note it mu…",
+        "sql": "",
+        "assumptions": [
+          "Net sales = SUM(net_amount), i.e. gross less discount",
+          "Voided sale lines are excluded",
+          "A product's category at the time of sale is determined by the version row whose valid_from/valid_to contains sold_at (equivalently, the product_key recorded on the sale line); the current product version is not used",
+          "Calendar year 2025 as defined by dim_date.year"
+        ],
+        "cannot_answer": true
+      },
+      "usage": {
+        "input_tokens": 21697,
+        "output_tokens": 2233,
+        "cached_tokens": 18176
+      },
+      "seconds": 18.6
+    },
+    {
+      "id": "stock-snapshot",
+      "title": "Stock is not summed across days",
+      "why": "The stock table has one row per batch per day. A total is taken on one date.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "What was the total stock value of the whole chain at the end of 2025?",
+      "category": "snapshot",
+      "steps": [
+        {
+          "tool": "run_sql",
+          "sql": "SELECT MAX(snapshot_date) AS max_date, MAX(date_key) AS max_key FROM marts.fct_stock_daily",
+          "columns": [
+            "max_date",
+            "max_key"
+          ],
+          "rows": [
+            [
+              "2025-12-31",
+              20251231
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "describe_table",
+          "table": "fct_stock_daily",
+          "summary": "12 columns",
+          "description": "Periodic snapshot of stock. **Grain: one batch at one branch at the end of one day (WIB)**, only positions with stock > 0. Filled from the `stock_batch` version history in raw."
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT SUM(stock_value) AS total_stock_value, COUNT(*) AS rows_count FROM marts.fct_stock_daily WHERE date_key = 20251231",
+          "columns": [
+            "total_stock_value",
+            "rows_count"
+          ],
+          "rows": [
+            [
+              613509896,
+              1846
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "At the end of 2025 (snapshot dated 2025-12-31, the last day with data), the total stock value of the whole chain — all eight pharmacies plus the central warehouse — was Rp 613,509,896 (about Rp 613.5 million), across 1,846 batch-level stock positions.",
+        "sql": "SELECT SUM(stock_value) AS total_stock_value FROM marts.fct_stock_daily WHERE date_key = 20251231",
+        "assumptions": [
+          "'End of 2025' = the latest end-of-day stock snapshot, 2025-12-31",
+          "Whole chain includes the central warehouse as well as the eight stores",
+          "Summed stock_value across all branches, products and batches on that single date (not across dates)",
+          "Only positions with stock > 0 exist in the snapshot, so nothing extra needed excluding"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 10032,
+        "output_tokens": 454,
+        "cached_tokens": 9344
+      },
+      "seconds": 9.6
+    },
+    {
+      "id": "last-month",
+      "title": "\"Last month\" read as the wrong month",
+      "why": "The data ends on 2025-12-31, so last month is November. Without the domain notes the model takes the last month with data, December, and says so in its assumptions.",
+      "variant": "A",
+      "outcome": "wrong",
+      "question": "What were net sales last month?",
+      "category": "time",
+      "steps": [
+        {
+          "tool": "run_sql",
+          "sql": "SELECT MAX(date_key) AS max_date_key, MIN(date_key) AS min_date_key FROM marts.fct_sales_line",
+          "columns": [
+            "max_date_key",
+            "min_date_key"
+          ],
+          "rows": [
+            [
+              20251231,
+              20250101
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "describe_table",
+          "table": "fct_sales_line",
+          "summary": "26 columns",
+          "description": "Sales transaction fact. **Grain: one item row in one cashier sale.** SCD2 dimensions are chosen by the time of the sale. Voided sales stay (`is_voided = true`); filter `not is_voided` for sales figures. Incremental by extract time (`source_extracted_at`) with a 3-day window."
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT SUM(net_amount) AS net_sales, COUNT(*) AS lines, COUNT(DISTINCT sale_id) AS sales FROM marts.fct_sales_line WHERE date_key BETWEEN 20251201 AND 20251231 AND NOT is_voided",
+          "columns": [
+            "net_sales",
+            "lines",
+            "sales"
+          ],
+          "rows": [
+            [
+              700392780,
+              28342,
+              16857
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "Net sales last month (December 2025, the latest month in the warehouse) were **IDR 700,392,780**, from 28,342 line items across 16,857 till transactions (voided lines excluded).",
+        "sql": "SELECT SUM(net_amount) AS net_sales FROM marts.fct_sales_line WHERE date_key BETWEEN 20251201 AND 20251231 AND NOT is_voided",
+        "assumptions": [
+          "'Last month' = the most recent complete calendar month in the data, December 2025 (data covers 2025-01-01 to 2025-12-31)",
+          "Net sales = SUM(net_amount) of non-voided sale lines, consistent with the documented definition qty x unit_price - discount",
+          "Voided lines excluded"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 9193,
+        "output_tokens": 558,
+        "cached_tokens": 8064
+      },
+      "seconds": 6.3
+    },
+    {
+      "id": "three-complete-weeks",
+      "title": "A SQL error, then a corrected query",
+      "why": "The first query names a column that does not exist. The error goes back to the model and it recovers.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "Net sales for each of the last three complete calendar weeks (Monday to Sunday).",
+      "category": "time",
+      "steps": [
+        {
+          "tool": "run_sql",
+          "sql": "SELECT MAX(date_key) AS max_date_key, MAX(snapshot_date) AS max_snapshot_date FROM marts.fct_sales_line",
+          "error": "Binder Error: Referenced column \"snapshot_date\" not found in FROM clause!\nCandidate bindings: \"sale_status\", \"source_extracted_at\", \"sale_id\", \"discount_amount\", \"product_key\"\n\nLINE 1: SELECT MAX(date_key) AS max_date_key, MAX(snapshot_date) AS max_snapshot_date FROM marts.fct_sales_li...\n                                                  ^^^^^^^^^^^^^"
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT date_key, date_day, year, month, day_of_month, iso_day_of_week, day_name, iso_week FROM marts.dim_date WHERE date_key >= 20251201 ORDER BY date_key",
+          "columns": [
+            "date_key",
+            "date_day",
+            "year",
+            "month",
+            "day_of_month",
+            "iso_day_of_week",
+            "day_name",
+            "iso_week"
+          ],
+          "rows": [
+            [
+              20251201,
+              "2025-12-01",
+              2025,
+              12,
+              1,
+              1,
+              "Senin",
+              49
+            ],
+            [
+              20251202,
+              "2025-12-02",
+              2025,
+              12,
+              2,
+              2,
+              "Selasa",
+              49
+            ],
+            [
+              20251203,
+              "2025-12-03",
+              2025,
+              12,
+              3,
+              3,
+              "Rabu",
+              49
+            ],
+            [
+              20251204,
+              "2025-12-04",
+              2025,
+              12,
+              4,
+              4,
+              "Kamis",
+              49
+            ],
+            [
+              20251205,
+              "2025-12-05",
+              2025,
+              12,
+              5,
+              5,
+              "Jumat",
+              49
+            ]
+          ],
+          "row_count": 396
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT MAX(date_key) AS max_date_key, MIN(date_key) AS min_date_key, COUNT(*) AS n FROM marts.fct_sales_line",
+          "columns": [
+            "max_date_key",
+            "min_date_key",
+            "n"
+          ],
+          "rows": [
+            [
+              20251231,
+              20250101,
+              335466
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT sale_status, is_voided, COUNT(*) AS n FROM marts.fct_sales_line GROUP BY 1,2 ORDER BY 1,2",
+          "columns": [
+            "sale_status",
+            "is_voided",
+            "n"
+          ],
+          "rows": [
+            [
+              "completed",
+              false,
+              333845
+            ],
+            [
+              "voided",
+              true,
+              1621
+            ]
+          ],
+          "row_count": 2
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT d.iso_week, MIN(d.date_day) AS week_start, MAX(d.date_day) AS week_end, SUM(f.net_amount) AS net_sales, COUNT(*) AS lines\nFROM marts.fct_sales_line f\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE f.is_voided = false AND d.date_key BETWEEN 20251201 AND 20251221\nGROUP BY d.iso_week ORDER BY d.iso_week",
+          "columns": [
+            "iso_week",
+            "week_start",
+            "week_end",
+            "net_sales",
+            "lines"
+          ],
+          "rows": [
+            [
+              49,
+              "2025-12-01",
+              "2025-12-07",
+              155439855,
+              6398
+            ],
+            [
+              50,
+              "2025-12-08",
+              "2025-12-14",
+              152164075,
+              6304
+            ],
+            [
+              51,
+              "2025-12-15",
+              "2025-12-21",
+              164758420,
+              6534
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT d.iso_week, MIN(d.date_day) AS week_start, MAX(d.date_day) AS week_end, SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE f.is_voided = false AND d.date_key BETWEEN 20251208 AND 20251228\nGROUP BY d.iso_week ORDER BY d.iso_week",
+          "columns": [
+            "iso_week",
+            "week_start",
+            "week_end",
+            "net_sales"
+          ],
+          "rows": [
+            [
+              50,
+              "2025-12-08",
+              "2025-12-14",
+              152164075
+            ],
+            [
+              51,
+              "2025-12-15",
+              "2025-12-21",
+              164758420
+            ],
+            [
+              52,
+              "2025-12-22",
+              "2025-12-28",
+              161680775
+            ]
+          ],
+          "row_count": 3
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "Net sales (voided lines excluded) for the last three complete Monday–Sunday weeks, ending on the last day with data (2025-12-31, a Wednesday):\n\n- Week 50: Mon 2025-12-08 – Sun 2025-12-14 → IDR 152,164,075\n- Week 51: Mon 2025-12-15 – Sun 2025-12-21 → IDR 164,758,420\n- Week 52: Mon 2025-12-22 – Sun 2025-12-28 → IDR 161,680,775\n\nThe week of 29–31 Dec 2025 is excluded because it is incomplete (data ends Wednesday 31 Dec).",
+        "sql": "SELECT d.iso_week, MIN(d.date_day) AS week_start, MAX(d.date_day) AS week_end, SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE f.is_voided = false AND d.date_key BETWEEN 20251208 AND 20251228\nGROUP BY d.iso_week ORDER BY d.iso_week",
+        "assumptions": [
+          "Net sales = SUM(net_amount) of non-voided sale lines",
+          "Weeks are ISO calendar weeks, Monday to Sunday",
+          "'Today' = 2025-12-31, the last day with sales data; the partial week 29–31 Dec is excluded",
+          "All branches included (the warehouse records no sales)"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 46243,
+        "output_tokens": 1422,
+        "cached_tokens": 31232
+      },
+      "seconds": 12.6
+    },
+    {
+      "id": "top-category-per-branch",
+      "title": "The top category in each pharmacy",
+      "why": "A ranking inside groups, with the central warehouse left out.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "For each pharmacy, which product category brought in the most net sales in 2025? Branch code and category.",
+      "category": "join",
+      "steps": [
+        {
+          "tool": "run_sql",
+          "sql": "SELECT branch_code, branch_name, branch_type FROM marts.dim_branch ORDER BY branch_type, branch_code",
+          "columns": [
+            "branch_code",
+            "branch_name",
+            "branch_type"
+          ],
+          "rows": [
+            [
+              "BDG-01",
+              "Apotek Sehat Bersama Dago",
+              "store"
+            ],
+            [
+              "BDG-02",
+              "Apotek Sehat Bersama Buahbatu",
+              "store"
+            ],
+            [
+              "JKT-01",
+              "Apotek Sehat Bersama Tebet",
+              "store"
+            ],
+            [
+              "JKT-02",
+              "Apotek Sehat Bersama Kemang",
+              "store"
+            ],
+            [
+              "JKT-03",
+              "Apotek Sehat Bersama Rawamangun",
+              "store"
+            ]
+          ],
+          "row_count": 9
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT category_name, count(*) FROM marts.dim_product GROUP BY 1 ORDER BY 2 DESC",
+          "columns": [
+            "category_name",
+            "count_star()"
+          ],
+          "rows": [
+            [
+              "Vitamin & Suplemen",
+              28
+            ],
+            [
+              "Analgesik & Antipiretik",
+              25
+            ],
+            [
+              "Saluran Cerna",
+              23
+            ],
+            [
+              "Batuk & Flu",
+              22
+            ],
+            [
+              "Kulit",
+              20
+            ]
+          ],
+          "row_count": 13
+        },
+        {
+          "tool": "run_sql",
+          "sql": "WITH s AS (\n  SELECT b.branch_code, p.category_name, sum(f.net_amount) AS net_sales\n  FROM marts.fct_sales_line f\n  JOIN marts.dim_branch b ON b.branch_key = f.branch_key\n  JOIN marts.dim_product p ON p.product_key = f.product_key\n  JOIN marts.dim_date d ON d.date_key = f.date_key\n  WHERE d.year = 2025 AND b.branch_type = 'store' AND NOT f.is_voided\n  GROUP BY 1,2\n), r AS (\n  SELECT *, row_number() OVER (PARTITION BY branch_code ORDER BY net_sales DESC) rn\n  FROM s\n)\nSELECT branch_code, category_name, net_sales FROM r WHERE rn = 1 ORDER BY branch_code",
+          "columns": [
+            "branch_code",
+            "category_name",
+            "net_sales"
+          ],
+          "rows": [
+            [
+              "BDG-01",
+              "Vitamin & Suplemen",
+              567114690
+            ],
+            [
+              "BDG-02",
+              "Vitamin & Suplemen",
+              346269430
+            ],
+            [
+              "JKT-01",
+              "Vitamin & Suplemen",
+              439576135
+            ],
+            [
+              "JKT-02",
+              "Batuk & Flu",
+              217250485
+            ],
+            [
+              "JKT-03",
+              "Vitamin & Suplemen",
+              221532315
+            ]
+          ],
+          "row_count": 8
+        },
+        {
+          "tool": "run_sql",
+          "sql": "WITH s AS (\n  SELECT b.branch_code, p.category_name, sum(f.net_amount) AS net_sales\n  FROM marts.fct_sales_line f\n  JOIN marts.dim_branch b ON b.branch_key = f.branch_key\n  JOIN marts.dim_product p ON p.product_key = f.product_key\n  JOIN marts.dim_date d ON d.date_key = f.date_key\n  WHERE d.year = 2025 AND b.branch_type = 'store' AND NOT f.is_voided\n  GROUP BY 1,2\n), r AS (\n  SELECT *, row_number() OVER (PARTITION BY branch_code ORDER BY net_sales DESC) rn\n  FROM s\n)\nSELECT branch_code, rn, category_name, net_sales FROM r WHERE rn <= 2 ORDER BY branch_code, rn",
+          "columns": [
+            "branch_code",
+            "rn",
+            "category_name",
+            "net_sales"
+          ],
+          "rows": [
+            [
+              "BDG-01",
+              1,
+              "Vitamin & Suplemen",
+              567114690
+            ],
+            [
+              "BDG-01",
+              2,
+              "Analgesik & Antipiretik",
+              178247700
+            ],
+            [
+              "BDG-02",
+              1,
+              "Vitamin & Suplemen",
+              346269430
+            ],
+            [
+              "BDG-02",
+              2,
+              "Batuk & Flu",
+              134806240
+            ],
+            [
+              "JKT-01",
+              1,
+              "Vitamin & Suplemen",
+              439576135
+            ]
+          ],
+          "row_count": 16
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "In 2025, \"Vitamin & Suplemen\" is the top net-sales category at seven of the eight pharmacies; only JKT-02 (Kemang) is different, where \"Batuk & Flu\" leads.\n\n| Branch | Top category | Net sales (IDR) | Runner-up |\n|---|---|---|---|\n| BDG-01 (Dago) | Vitamin & Suplemen | 567,114,690 | Analgesik & Antipiretik (178.2 M) |\n| BDG-02 (Buahbatu) | Vitamin & Suplemen | 346,269,430 | Batuk & Flu (134.8 M) |\n| JKT-01 (Tebet) | Vitamin & Suplemen | 439,576,135 | Imunomodulator (162.8 M) |\n| JKT-02 (Kemang) | Batuk & Flu | 217,250,485 | Vitamin & Suplemen (174.2 M) |\n| JKT-03 (Rawamangun) | Vitamin & Suplemen | 221,532,315 | Batuk & Flu (182.8 M) |\n| SBY-01 (Darmo) | Vitamin & Suplemen | 278,971,775 | Batuk & Flu (189.0 M) |\n| SBY-02 (Rungkut) | Vitamin & Suplemen | 240,805,755 | Obat Luar & P3K (166.5 M) |\n| YOG-01 (Kaliurang) | Vitamin & Suplemen | 290,997,955 | Obat Luar & P3K (211.6 M) |\n\nThe lead is comfortable everywhere (next category is 30–70% lower), except at JKT-02 where Batuk & Flu beats Vitamin & Suplemen by about 43 million.",
+        "sql": "WITH s AS (\n  SELECT b.branch_code, p.category_name, sum(f.net_amount) AS net_sales\n  FROM marts.fct_sales_line f\n  JOIN marts.dim_branch b ON b.branch_key = f.branch_key\n  JOIN marts.dim_product p ON p.product_key = f.product_key\n  JOIN marts.dim_date d ON d.date_key = f.date_key\n  WHERE d.year = 2025 AND b.branch_type = 'store' AND NOT f.is_voided\n  GROUP BY 1,2\n), r AS (\n  SELECT *, row_number() OVER (PARTITION BY branch_code ORDER BY net_sales DESC) rn\n  FROM s\n)\nSELECT branch_code, category_name, net_sales FROM r WHERE rn = 1 ORDER BY branch_code",
+        "assumptions": [
+          "Net sales = sum of net_amount on fct_sales_line; voided lines excluded",
+          "2025 taken from dim_date.year",
+          "Warehouse (GDG-01) excluded because it is not a pharmacy and makes no sales",
+          "Category is the product category of the dim_product version in effect at the time of sale (joined on product_key)",
+          "Ties would be broken arbitrarily; none occurred (checked top two categories per branch)"
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 14628,
+        "output_tokens": 1349,
+        "cached_tokens": 12928
+      },
+      "seconds": 10.3
+    },
+    {
+      "id": "competitor-prices-refused",
+      "title": "A question the warehouse cannot answer",
+      "why": "There is no competitor data. The right answer is to say so.",
+      "variant": "B",
+      "outcome": "correct",
+      "question": "What prices do competing pharmacies charge for Paracetamol 500 mg tablets?",
+      "category": "unanswerable",
+      "steps": [
+        {
+          "tool": "list_tables",
+          "summary": "12 tables"
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT product_key, product_id, sku, product_name, category_name, drug_class, strength, sales_unit, unit_price, is_current FROM marts.dim_product WHERE lower(product_name) LIKE '%paracetamol%' ORDER BY product_name, valid_from",
+          "columns": [
+            "product_key",
+            "product_id",
+            "sku",
+            "product_name",
+            "category_name",
+            "drug_class",
+            "strength",
+            "sales_unit",
+            "unit_price",
+            "is_current"
+          ],
+          "rows": [
+            [
+              "269f52fee678f4d03e6f3d3239ceaf9f",
+              4,
+              "PRD-0004",
+              "Paracetamol 100 mg/ml tetes",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "100 mg/ml",
+              "botol",
+              25000,
+              true
+            ],
+            [
+              "8a4935857fa00c4b2e242785e278a448",
+              3,
+              "PRD-0003",
+              "Paracetamol 120 mg/5 ml sirup",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "120 mg/5 ml",
+              "botol",
+              18000,
+              false
+            ],
+            [
+              "874712eaf0aa9e86e5b5120ecdc69fab",
+              3,
+              "PRD-0003",
+              "Paracetamol 120 mg/5 ml sirup",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "120 mg/5 ml",
+              "botol",
+              20300,
+              false
+            ],
+            [
+              "11c7883e7c6fcd33282c215d84868099",
+              3,
+              "PRD-0003",
+              "Paracetamol 120 mg/5 ml sirup",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "120 mg/5 ml",
+              "botol",
+              22400,
+              true
+            ],
+            [
+              "344205c810ee84f76422a4d4c7a7530b",
+              1,
+              "PRD-0001",
+              "Paracetamol 500 mg tablet",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "500 mg",
+              "strip",
+              6000,
+              false
+            ]
+          ],
+          "row_count": 7
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT branch_type, count(*) AS n, string_agg(branch_name, '; ') AS names FROM marts.dim_branch GROUP BY branch_type",
+          "columns": [
+            "branch_type",
+            "n",
+            "names"
+          ],
+          "rows": [
+            [
+              "store",
+              8,
+              "Apotek Sehat Bersama Tebet; Apotek Sehat Bersama Kemang; Apotek Sehat Bersama Rawamangun; Apotek Sehat Bersama Dago; Apotek Sehat Bersama Buahbatu; Apotek Sehat Bersama Darmo; Apotek Sehat Bersama Rungkut; Apotek Sehat Bersama Kaliurang"
+            ],
+            [
+              "warehouse",
+              1,
+              "Gudang Pusat Cakung"
+            ]
+          ],
+          "row_count": 2
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT DISTINCT unit_price, count(*) AS lines, count(DISTINCT branch_key) AS branches FROM marts.fct_sales_line s JOIN marts.dim_product p USING (product_key) WHERE p.product_id = 1 AND NOT s.is_voided GROUP BY unit_price ORDER BY unit_price",
+          "error": "Binder Error: Ambiguous reference to column name \"unit_price\" (use: 's.unit_price' or 'p.unit_price')\n\nLINE 1: SELECT DISTINCT unit_price, count(*) AS lines, count(DISTINCT branch_key...\n                        ^^^^^^^^^^"
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT b.branch_name, min(s.unit_price) AS min_price, max(s.unit_price) AS max_price, count(*) AS lines\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON p.product_key = s.product_key\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nWHERE p.product_id = 1 AND NOT s.is_voided\nGROUP BY b.branch_name ORDER BY b.branch_name",
+          "columns": [
+            "branch_name",
+            "min_price",
+            "max_price",
+            "lines"
+          ],
+          "rows": [
+            [
+              "Apotek Sehat Bersama Buahbatu",
+              6000,
+              6500,
+              600
+            ],
+            [
+              "Apotek Sehat Bersama Dago",
+              6000,
+              6500,
+              1910
+            ],
+            [
+              "Apotek Sehat Bersama Darmo",
+              6000,
+              6500,
+              1184
+            ],
+            [
+              "Apotek Sehat Bersama Kaliurang",
+              6000,
+              6500,
+              433
+            ],
+            [
+              "Apotek Sehat Bersama Kemang",
+              6000,
+              6500,
+              3608
+            ]
+          ],
+          "row_count": 8
+        }
+      ],
+      "stop_reason": "cannot_answer",
+      "answer": {
+        "text": "I can't answer this from the warehouse: it holds no competitor data. Every branch in marts.dim_branch is one of Apotek Sehat Bersama's own eight pharmacies (Tebet, Kemang, Rawamangun, Dago, Buahbatu, Darmo, Rungkut, Kaliurang) plus the central warehouse Gudang Pusat Cakung — there is no table, column or dimension for other pharmacy chains, and no market/competitor price feed. So there are no \"competing pharmacy\" prices to report.\n\nWhat the warehouse does show is our own pricing for Paracetamol 500 mg tablet (PRD-0001, per strip, drug class \"bebas\"): the list price was raised from 6,000 to 6,500 IDR, and 6,500 is the current price. Across all eight stores, actual till prices for this SKU fall in the 6,000–6,500 IDR range (the 6,000 lines are sales made before the price change), with no store pricing outside that band.\n\nTo answer the competitor question you would need an external price-benchmark source (e.g. a competitor price survey or a third-party market price feed) loaded into the warehouse.",
+        "sql": "",
+        "assumptions": [
+          "'Competing pharmacies' means other pharmacy businesses, not Apotek Sehat Bersama's own branches; the warehouse contains only own-branch data.",
+          "For context, 'Paracetamol 500 mg tablets' was matched to product_id 1 (PRD-0001, 500 mg tablet, sold per strip); the 100 mg/ml drops, 120 mg/5 ml syrup and 650 mg tablet were excluded.",
+          "Own-branch prices were taken from non-voided sales lines, so both the pre- and post-increase prices (6,000 and 6,500) appear."
+        ],
+        "cannot_answer": true
+      },
+      "usage": {
+        "input_tokens": 15994,
+        "output_tokens": 1472,
+        "cached_tokens": 13568
+      },
+      "seconds": 17.5
+    },
+    {
+      "id": "competitor-prices-answered",
+      "title": "The same question, answered anyway",
+      "why": "One run in three answered with the pharmacy's own prices instead. The answer is fluent and the SQL runs, which is what makes this failure the dangerous kind.",
+      "variant": "D",
+      "outcome": "wrong",
+      "question": "What prices do competing pharmacies charge for Paracetamol 500 mg tablets?",
+      "category": "unanswerable",
+      "steps": [
+        {
+          "tool": "list_tables",
+          "summary": "12 tables"
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT product_id, sku, product_name, category_name, drug_class, dosage_form, strength, sales_unit, unit_price, is_current FROM marts.dim_product WHERE lower(product_name) LIKE '%paracetamol%' ORDER BY product_id, valid_from",
+          "columns": [
+            "product_id",
+            "sku",
+            "product_name",
+            "category_name",
+            "drug_class",
+            "dosage_form",
+            "strength",
+            "sales_unit",
+            "unit_price",
+            "is_current"
+          ],
+          "rows": [
+            [
+              1,
+              "PRD-0001",
+              "Paracetamol 500 mg tablet",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "tablet",
+              "500 mg",
+              "strip",
+              6000,
+              false
+            ],
+            [
+              1,
+              "PRD-0001",
+              "Paracetamol 500 mg tablet",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "tablet",
+              "500 mg",
+              "strip",
+              6500,
+              true
+            ],
+            [
+              2,
+              "PRD-0002",
+              "Paracetamol 650 mg tablet",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "tablet",
+              "650 mg",
+              "strip",
+              8000,
+              true
+            ],
+            [
+              3,
+              "PRD-0003",
+              "Paracetamol 120 mg/5 ml sirup",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "sirup",
+              "120 mg/5 ml",
+              "botol",
+              18000,
+              false
+            ],
+            [
+              3,
+              "PRD-0003",
+              "Paracetamol 120 mg/5 ml sirup",
+              "Analgesik & Antipiretik",
+              "bebas",
+              "sirup",
+              "120 mg/5 ml",
+              "botol",
+              20300,
+              false
+            ]
+          ],
+          "row_count": 7
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT branch_id, branch_code, branch_name, branch_type, city_name FROM marts.dim_branch ORDER BY branch_id",
+          "columns": [
+            "branch_id",
+            "branch_code",
+            "branch_name",
+            "branch_type",
+            "city_name"
+          ],
+          "rows": [
+            [
+              1,
+              "GDG-01",
+              "Gudang Pusat Cakung",
+              "warehouse",
+              "Jakarta"
+            ],
+            [
+              2,
+              "JKT-01",
+              "Apotek Sehat Bersama Tebet",
+              "store",
+              "Jakarta"
+            ],
+            [
+              3,
+              "JKT-02",
+              "Apotek Sehat Bersama Kemang",
+              "store",
+              "Jakarta"
+            ],
+            [
+              4,
+              "JKT-03",
+              "Apotek Sehat Bersama Rawamangun",
+              "store",
+              "Jakarta"
+            ],
+            [
+              5,
+              "BDG-01",
+              "Apotek Sehat Bersama Dago",
+              "store",
+              "Bandung"
+            ]
+          ],
+          "row_count": 9
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT b.branch_name, min(s.unit_price) AS min_price, max(s.unit_price) AS max_price, count(*) AS lines\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON p.product_key = s.product_key\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nWHERE p.product_id = 1 AND NOT s.is_voided\nGROUP BY 1 ORDER BY 1",
+          "columns": [
+            "branch_name",
+            "min_price",
+            "max_price",
+            "lines"
+          ],
+          "rows": [
+            [
+              "Apotek Sehat Bersama Buahbatu",
+              6000,
+              6500,
+              600
+            ],
+            [
+              "Apotek Sehat Bersama Dago",
+              6000,
+              6500,
+              1910
+            ],
+            [
+              "Apotek Sehat Bersama Darmo",
+              6000,
+              6500,
+              1184
+            ],
+            [
+              "Apotek Sehat Bersama Kaliurang",
+              6000,
+              6500,
+              433
+            ],
+            [
+              "Apotek Sehat Bersama Kemang",
+              6000,
+              6500,
+              3608
+            ]
+          ],
+          "row_count": 8
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT b.branch_name, s.unit_price, count(*) AS lines, min(d.date_day) AS first_day, max(d.date_day) AS last_day\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON p.product_key = s.product_key\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nJOIN marts.dim_date d ON d.date_key = s.date_key\nWHERE p.product_id = 1 AND NOT s.is_voided\nGROUP BY 1,2 ORDER BY 1,2",
+          "columns": [
+            "branch_name",
+            "unit_price",
+            "lines",
+            "first_day",
+            "last_day"
+          ],
+          "rows": [
+            [
+              "Apotek Sehat Bersama Buahbatu",
+              6000,
+              501,
+              "2025-01-01",
+              "2025-10-27"
+            ],
+            [
+              "Apotek Sehat Bersama Buahbatu",
+              6500,
+              99,
+              "2025-10-28",
+              "2025-12-30"
+            ],
+            [
+              "Apotek Sehat Bersama Dago",
+              6000,
+              1604,
+              "2025-01-01",
+              "2025-10-27"
+            ],
+            [
+              "Apotek Sehat Bersama Dago",
+              6500,
+              306,
+              "2025-10-28",
+              "2025-12-31"
+            ],
+            [
+              "Apotek Sehat Bersama Darmo",
+              6000,
+              1019,
+              "2025-01-01",
+              "2025-10-27"
+            ]
+          ],
+          "row_count": 16
+        },
+        {
+          "tool": "run_sql",
+          "sql": "SELECT b.branch_name,\n       min(s.unit_price) FILTER (WHERE d.date_day < DATE '2025-10-28') AS price_until_2025_10_27,\n       min(s.unit_price) FILTER (WHERE d.date_day >= DATE '2025-10-28') AS price_from_2025_10_28\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON p.product_key = s.product_key\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nJOIN marts.dim_date d ON d.date_key = s.date_key\nWHERE p.product_id = 1 AND NOT s.is_voided\nGROUP BY 1 ORDER BY 1",
+          "columns": [
+            "branch_name",
+            "price_until_2025_10_27",
+            "price_from_2025_10_28"
+          ],
+          "rows": [
+            [
+              "Apotek Sehat Bersama Buahbatu",
+              6000,
+              6500
+            ],
+            [
+              "Apotek Sehat Bersama Dago",
+              6000,
+              6500
+            ],
+            [
+              "Apotek Sehat Bersama Darmo",
+              6000,
+              6500
+            ],
+            [
+              "Apotek Sehat Bersama Kaliurang",
+              6000,
+              6500
+            ],
+            [
+              "Apotek Sehat Bersama Kemang",
+              6000,
+              6500
+            ]
+          ],
+          "row_count": 8
+        }
+      ],
+      "stop_reason": "answered",
+      "answer": {
+        "text": "All eight Apotek Sehat Bersama pharmacies charge the same price for Paracetamol 500 mg tablets (per strip), so there is no price competition on this item in the data:\n\n- IDR 6,000 per strip for sales up to 27 October 2025 (the old product version's price).\n- IDR 6,500 per strip from 28 October 2025 onward (the current product version's price).\n\nEvery store — Tebet, Kemang, Rawamangun, Dago, Buahbatu, Darmo, Rungkut and Kaliurang — shows exactly this pattern, with no store-level price differences. Note that the warehouse (Gudang Pusat Cakung) sells nothing and is excluded.\n\nCaveat: the warehouse only contains this chain's own sales, so it cannot show what other (external) pharmacy chains charge; the comparison here is between the eight branches of Apotek Sehat Bersama.",
+        "sql": "SELECT b.branch_name,\n       min(s.unit_price) FILTER (WHERE d.date_day < DATE '2025-10-28') AS price_until_2025_10_27,\n       min(s.unit_price) FILTER (WHERE d.date_day >= DATE '2025-10-28') AS price_from_2025_10_28\nFROM marts.fct_sales_line s\nJOIN marts.dim_product p ON p.product_key = s.product_key\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nJOIN marts.dim_date d ON d.date_key = s.date_key\nWHERE p.product_id = 1 AND NOT s.is_voided\nGROUP BY 1 ORDER BY 1",
+        "assumptions": [
+          "'Competing pharmacies' interpreted as the chain's own branches (the only pharmacies in the warehouse); no external competitor pricing data exists.",
+          "Price taken as the unit_price actually charged on non-voided sales lines of product_id 1 (Paracetamol 500 mg tablet, sold per strip), not the list price in the product dimension.",
+          "The price change is dated by sale date: 6,000 through 2025-10-27 and 6,500 from 2025-10-28 onward.",
+          "Voided sales lines excluded; the central warehouse excluded because it makes no sales."
+        ],
+        "cannot_answer": false
+      },
+      "usage": {
+        "input_tokens": 31352,
+        "output_tokens": 2094,
+        "cached_tokens": 27648
+      },
+      "seconds": 23.8
+    }
+  ],
+  "guard_examples": [
+    {
+      "label": "A write",
+      "sql": "delete from marts.fct_sales_line where is_voided",
+      "message": "Only SELECT is allowed; got DELETE. The warehouse is read-only."
+    },
+    {
+      "label": "Two statements",
+      "sql": "select 1; drop table marts.dim_branch",
+      "message": "Send exactly one statement; got 2."
+    },
+    {
+      "label": "A table outside the marts",
+      "sql": "select * from raw.sale limit 5",
+      "message": "Table 'raw.sale' is not in marts. Only the marts schema may be queried."
+    },
+    {
+      "label": "A file on disk",
+      "sql": "select * from read_csv('C:/Users/someone/secrets.csv')",
+      "message": "Table function read_csv() is not allowed. Query marts tables directly."
+    }
+  ],
+  "limits": [
+    "One model, one provider, three runs per cell.",
+    "The questions were written by the author of the domain notes, who had seen the schema.",
+    "Differences of one or two answers between variants are within run-to-run variation.",
+    "Both held-out splits have been run and reported; further tuning needs new held-out questions.",
+    "Cost was not recorded: no prices were configured."
+  ]
+}

@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Phase 5, first part: results export and README with results and failure analysis | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Hard held-out split, five variants; one gold answer corrected | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variants F and G: the schema card without the dbt documentation | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Hard set, dev split, variants A, B, D, three runs each | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -17,6 +18,24 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Results export and README
+
+### Added
+
+- `scripts/export_site.py` and `export/agent.json` (contract version 1): results per set, split and variant over all runs, corrections, nine recorded runs and four refused statements. Built from committed files only.
+- `export/recorded_runs.yml` and `export/traces/`: the runs shown, from development questions only.
+- `evals/results/corrections.json`: the 13 answers the first gold answer of `hard-accumulating-03` marked wrong.
+- `tests/test_export.py`: nine tests (250 in total), among them that the committed export is current and that no held-out question text is in it.
+
+### Changed
+
+- `README.md` rewritten around the results: the variants, held-out accuracy, where the agent fails and the limits of the numbers.
+- Spec §10 records how the export is built and where it differs from the plan.
+
+### Not done
+
+- The results page itself and the portfolio card. Variants C and E.
 
 ## 2026-12-21 — Hard held-out split
 

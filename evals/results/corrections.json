@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "note": "Answers marked wrong by a gold answer that was later fixed. The reports are left as scored; exports and summaries add these back. Found by rescoring the recorded SQL, with no model call.",
+  "corrections": [
+    {
+      "question_id": "hard-accumulating-03",
+      "reason": "The gold answer accepted the supplier's code but not its name.",
+      "reports": [
+        "20261221T104206Z-A-hard-test.json",
+        "20261221T104206Z-B-hard-test.json",
+        "20261221T104206Z-F-hard-test.json",
+        "20261221T104206Z-G-hard-test.json",
+        "20261221T104540Z-B-hard-test.json",
+        "20261221T104543Z-G-hard-test.json",
+        "20261221T104556Z-A-hard-test.json",
+        "20261221T104625Z-F-hard-test.json",
+        "20261221T104750Z-D-hard-test.json",
+        "20261221T104845Z-B-hard-test.json",
+        "20261221T104900Z-G-hard-test.json",
+        "20261221T104931Z-A-hard-test.json",
+        "20261221T105033Z-F-hard-test.json"
+      ]
+    }
+  ]
+}

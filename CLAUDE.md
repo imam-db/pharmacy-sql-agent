@@ -10,6 +10,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - Variants: A schema card, B plus domain notes, C smaller model, D no `describe_table`, F no dbt documentation in the card, G is F plus domain notes (E, the glossary, is not written yet)
 - `--set hard` selects the harder set (`evals/questions_hard.yml`); the default is `main` (`evals/questions.yml`). The `test` split of the main set has been run and reported: do not tune against it.
 - `uv run python -m evals.run --dry-run --split all` — check every gold query against the warehouse, no model call
+- `uv run python scripts/export_site.py` — rebuild `export/agent.json` from the committed reports (no model call, no database); a test fails if the committed file is stale
 - `uv run pytest` — unit tests; no network, API key or warehouse file needed (they build a tiny DuckDB file)
 - `uv run python scripts/build_schema_card.py [--warehouse-repo ../pharmacy-warehouse]` — regenerate `schema/marts.json` from the warehouse's dbt manifest and DuckDB file; run after the warehouse changes, and commit the result
 
@@ -23,6 +24,8 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 - `agent/schema.py`, `agent/usage.py`, `agent/trace.py`, `agent/__main__.py` — schema card rendering, token and cost accounting, JSONL traces, CLI
 - `evals/questions.yml` — the evaluation set with gold SQL; `evals/score.py` — result comparison; `evals/run.py` — runner, grading, summary, report; `evals/variants/` — one file per variant; `evals/results/` — committed reports
 - `scripts/build_schema_card.py` — builds the schema card
+- `scripts/export_site.py` — builds `export/agent.json`, the data for the results page; `export/recorded_runs.yml` picks the runs shown and `export/traces/` holds their traces. Recorded runs use `dev` questions only
+- `evals/results/corrections.json` — answers a later-fixed gold answer had marked wrong; reports are never edited
 - `schema/marts.json` — generated; do not edit by hand
 - `tests/` — pytest; `test_guard.py` holds the adversarial list (add a case for every new way around the guard); `fakes.py` is the scripted model used instead of a provider
 - `docs/` — spec, ADRs, roadmap
