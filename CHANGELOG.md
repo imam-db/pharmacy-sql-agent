@@ -2,8 +2,28 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Decision: provider-neutral LLM interface | [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
+| 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Provider-neutral LLM interface
+
+### Added
+
+- ADR 0003: the loop depends on its own `LLMClient` interface; the first client speaks the OpenAI-compatible Chat Completions format over HTTP and is configured by `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. No vendor SDK, no agent framework.
+
+### Changed
+
+- Spec: `agent/llm.py` added to the layout; the final answer is a validated `answer` tool call; prices live in the variant files; §12 no longer recommends a provider, and "which provider and models for the evaluation" is the open decision, due before phase 4. The "no framework" row is closed by ADR 0003.
+
+## 2026-12-21 — Spec: static results page
+
+### Changed
+
+- Spec §10: phase 5 now includes a static results page. It shows the variant comparison and hand-picked recorded runs (steps, SQL, answer, usage), replayed from a generated `export/agent.json`; it makes no LLM call and runs no SQL. Agent runs therefore write a trace, whose format is defined in phase 2.
+- Spec §11 has a done criterion for the page, §12 a new open decision (where the page lives; recommended: warehouse.vvizh.com), and §13 narrows "web interface" to a live demo, which stays out of scope.
+- Roadmap: phase 5 scope updated.
 
 ## 2026-12-21 — Phase 1: SQL guard and schema card
 

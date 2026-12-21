@@ -6,3 +6,4 @@ Notes on **why** big decisions were made. An accepted ADR is not edited; if a de
 | --- | --- | --- | --- |
 | [0001](0001-separate-repo-reading-the-warehouse-file.md) | A separate repo that reads the warehouse file | Accepted | 2026-12-21 |
 | [0002](0002-english-only.md) | Code, docs and commit messages in English | Accepted | 2026-12-21 |
+| [0003](0003-provider-neutral-llm-interface.md) | A provider-neutral LLM interface | Accepted | 2026-12-21 |

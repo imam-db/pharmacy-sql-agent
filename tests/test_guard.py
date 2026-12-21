@@ -88,7 +88,7 @@ REJECTED = [
     ("select * from query('select * from raw.sale')", "query"),
     ("select * from duckdb_settings()", "duckdb_settings"),
     ("select * from duckdb_tables()", "duckdb_tables"),
-    ("select getenv('ANTHROPIC_API_KEY')", "getenv"),
+    ("select getenv('LLM_API_KEY')", "getenv"),
     ("select current_setting('threads')", "current_setting"),
     # metadata statements: there is a tool for that
     ("show tables", "SHOW"),

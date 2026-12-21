@@ -1,6 +1,6 @@
 # Spec: Text-to-SQL agent over the pharmacy warehouse
 
-Status: **Draft** · Created: 2026-12-21 · Related ADRs: [0001](../adr/0001-separate-repo-reading-the-warehouse-file.md)
+Status: **Draft** · Created: 2026-12-21 · Related ADRs: [0001](../adr/0001-separate-repo-reading-the-warehouse-file.md), [0003](../adr/0003-provider-neutral-llm-interface.md)
 
 ## 1. Goal
 
@@ -63,6 +63,7 @@ Layout:
 agent/
   __main__.py      CLI: python -m agent "question"
   loop.py          the agent loop
+  llm.py           LLMClient interface and the OpenAI-compatible HTTP client (ADR 0003)
   tools.py         tool definitions and handlers
   guard.py         SQL validation and the read-only connection
   schema.py        loads schema/marts.json, renders the schema card
@@ -73,6 +74,7 @@ evals/
   run.py           python -m evals.run
   score.py         result comparison
   results/         one report per run (markdown + JSON), committed
+export/agent.json  generated export for the static results page (§10)
 schema/marts.json  generated schema card
 semantic/
   glossary.yml     hand-written business meaning: metrics and terms (§5)
@@ -89,13 +91,13 @@ tests/             pytest, no network
 
 Errors go back to the model as tool results so it can correct itself. The loop stops when the model answers without a tool call, or when a cap is hit (§6).
 
-The final answer is structured: `answer` (text), `sql` (the one query the answer rests on), `assumptions` (list, e.g. "voided sales excluded"), and `cannot_answer` with a reason when the warehouse does not hold the data. The scorer reads `sql` and `cannot_answer`.
+The final answer is structured, requested as a last tool call (`answer`) and validated in code, because the provider-neutral interface cannot rely on a vendor's schema enforcement: `answer` (text), `sql` (the one query the answer rests on), `assumptions` (list, e.g. "voided sales excluded"), and `cannot_answer` with a reason when the warehouse does not hold the data. The scorer reads `sql` and `cannot_answer`.
 
 ## 5. Grounding
 
 Four layers, each one a variant in the evaluation (§8) so its value is measured instead of assumed:
 
-1. **Schema card** in the system prompt: all 12 tables with grain, key columns, and the dimension each foreign key points to (read from the dbt `relationships` tests, so join paths are never written by hand). It is small enough to send whole and is the same on every call, so it is cached.
+1. **Schema card** in the system prompt: all 12 tables with grain, key columns, and the dimension each foreign key points to (read from the dbt `relationships` tests, so join paths are never written by hand). It is small enough to send whole and is the same on every call, so providers that cache prompts automatically can cache it.
 2. **Domain notes** in the system prompt: the traps in §2 written as rules ("exclude `is_voided` unless asked", "never sum `qty_on_hand` over dates", "today is the last `date_day` in `dim_date` that has sales").
 3. **`describe_table`** on demand for column detail and categorical values (data values are Indonesian, e.g. drug classes, so the model must look them up instead of guessing).
 
@@ -248,7 +250,7 @@ A question is either correct or not. There is no LLM judge in the first version;
 
 E is compared with B on accuracy and on cost: the glossary adds input tokens to every question, so the report states the extra cost per question next to the gain. If E does not beat B, that is reported as the finding, with the questions where it helped and where it did not.
 
-Each variant is one config file under `evals/variants/`. A full run of all variants has a hard budget cap; the runner stops when it is reached.
+Each variant is one config file under `evals/variants/`, naming the model and its prices (input, cached input, output); the code holds no price list. A full run of all variants has a hard budget cap; the runner stops when it is reached.
 
 ## 9. Testing
 
@@ -272,7 +274,27 @@ The evaluation itself costs money and needs a secret, so it runs by hand (`pytho
 | 2 | Tools, agent loop, CLI; fake-client tests |
 | 3 | Evaluation set (dev split first), scorer, runner |
 | 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report |
-| 5 | README with results and failure analysis; portfolio card |
+| 5 | README with results and failure analysis; static results page; portfolio card |
+
+### Static results page (phase 5)
+
+A page that shows the agent at work without running it: no API key on a server, no cost per visitor, nothing to abuse. A live demo stays out of scope (§13).
+
+What the page shows:
+
+- the comparison table of variants A–E: accuracy overall, per category and on the `business_term` subset, cost per question, latency
+- a handful of **recorded runs**, chosen by hand: successes and failures, at least one per trap in §2. Each shows the question, every step (tool, input, a shortened result), the final SQL, the answer with its assumptions, and the usage figures
+- the guardrails, with two or three refused statements and the message the model got back
+
+How it is fed, the same way pharmacy-warehouse feeds warehouse.vvizh.com:
+
+- every agent run writes a trace (`runs/*.jsonl`, git-ignored): one line per step with tool, input, result or error, tokens and timing. The trace format is defined in phase 2, because the loop writes it
+- `scripts/export_site.py` turns the latest evaluation reports and the chosen traces into `export/agent.json` (a versioned contract, like the warehouse's `case.json`). The file is generated and committed; it is not edited by hand
+- recorded runs are replayed from the file. The page makes no LLM call and runs no SQL
+
+Everything in the export is synthetic warehouse data, so result rows can be published. No recorded run uses a question from the `test` split, so publishing the page does not leak the held-out set: recorded runs come from the `dev` split or are written for the page.
+
+Tests: the export validates against its contract; every recorded run in it refers to a trace that exists and to a question outside the `test` split.
 
 ## 11. Done criteria
 
@@ -281,6 +303,7 @@ The evaluation itself costs money and needs a secret, so it runs by hand (`pytho
 - [ ] ≥ 50 evaluation questions, every gold SQL verified against the seed-42 build
 - [ ] Held-out accuracy, cost per question and latency are reported for variants A–E
 - [ ] The README names at least three real failure cases and what fixed (or did not fix) them
+- [ ] The static results page shows the variant comparison and at least six recorded runs, including failures
 - [ ] CI is green without any API key
 
 A target of 80% held-out accuracy for variant B is a hope, not a criterion: the result is reported whatever it is.
@@ -291,13 +314,13 @@ Each becomes an ADR when it is settled.
 
 | Decision | Recommendation | Why |
 | --- | --- | --- |
-| LLM provider and SDK | Claude API through the official Python SDK, model set by an env variable | tool calling and prompt caching are first-class; the model can be swapped per variant. API usage is billed separately from a Claude subscription |
-| Agent framework | none | the loop is the thing being learned; about 100 lines |
+| Which provider and models to run the evaluation on | decide before phase 4 | the code is provider-neutral ([ADR 0003](../adr/0003-provider-neutral-llm-interface.md)); only the evaluation needs a choice, and a budget |
+| Where the results page lives | a page on warehouse.vvizh.com, fed by `export/agent.json` | the site already renders the warehouse case from an export contract; the page layout then needs a spec in the vvizh-warehouse repo |
 | How CI gets a warehouse file | not needed in the first version (gold-SQL tests skip without it) | building it needs Postgres and the simulator; a published DuckDB artifact from the warehouse repo is the later answer |
 
 ## 13. Out of scope (for now)
 
-- A web or chat interface
+- A live web or chat interface where visitors ask their own questions: it needs a backend holding the API key, rate limits and a spending cap. The static results page (§10) covers the portfolio need; the loop would not change if a live demo were added later
 - Retrieval over the warehouse docs and an MCP server (the next project; this agent's tools are shaped so they can be exposed that way)
 - Few-shot example selection, fine-tuning, an LLM judge
 - Multi-turn conversations: one question, one answer

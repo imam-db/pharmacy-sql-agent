@@ -9,7 +9,7 @@ Technical detail: [specs/text-to-sql-agent.md](specs/text-to-sql-agent.md).
 | 2 | Tools, agent loop, CLI, fake-client tests | Not started |
 | 3 | Evaluation set, scorer, runner | Not started |
 | 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report | Not started |
-| 5 | README with results and failure analysis; portfolio card on vvizh | Not started |
+| 5 | README with results and failure analysis; static results page (recorded runs, no live calls); portfolio card on vvizh | Not started |
 
 ## Future work (not scheduled)
 
