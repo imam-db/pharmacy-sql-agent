@@ -367,6 +367,29 @@ How to read this:
 
 What would make the evaluation informative again: harder questions written without looking at the schema (multi-step, vaguer wording, more relative dates), a smaller model (variant C), and a variant with column names and types only. The held-out split is now used: new hard questions need a new held-out set.
 
+### The hard set (`evals/questions_hard.yml`)
+
+Written on 2026-12-21, after the held-out result above, to give the evaluation room below its ceiling. 28 questions, 14 `dev` and 14 `test`, in the same format; run with `--set hard`. Reports are named `<time>-<variant>-hard-<split>`.
+
+| Category | Questions | What makes them harder |
+| --- | --- | --- |
+| `time` | 6 | relative periods ("this month against last month", "this quarter", "the last three complete weeks"), averages per day |
+| `join` | 8 | ratios and shares, the top item inside each group, transactions against lines |
+| `scd2` | 5 | changes between versions (price changes, tier upgrades), a cohort, repeat customers |
+| `snapshot` | 3 | an average over days of a daily total, month-end values, expiry |
+| `accumulating` | 3 | open orders, actual against typical lead time |
+| `unanswerable` | 2 | the data looks close to enough (gross margin but no operating costs; prescription numbers but no prescriber) |
+| `ambiguous` | 1 | "which month was our best": December by sales, May by transactions |
+
+How it was checked, without a model:
+
+- every gold query passes the guard and returns rows on the real warehouse (`--dry-run --set hard`, and in the tests);
+- 30 plausible wrong queries were scored against the gold results (lines instead of transactions, a fraction instead of a percentage, the average row instead of the average day, version counts instead of changes, today's category, the wrong month, voided lines kept). 29 were rejected. The one accepted, counting member keys in `hard-scd2-04`, gives the same number as the right query in this data; the question stays, with a note that it does not catch that mistake.
+
+Known weaknesses: the questions are again by the same author, who had seen the schema and every earlier result; they are harder in structure, not in vocabulary, and still in English. Where a row could be labelled several ways (a week, a month), the gold query returns the figures only, which accepts an answer with wrong labels and right figures.
+
+**Not yet run** against a model.
+
 ## 8. Variants to compare
 
 | Variant | Purpose |

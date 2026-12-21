@@ -1,0 +1,361 @@
+# Hard evaluation set (spec §7). Written after the first set reached its ceiling: every
+# variant scored 19/19 on its held-out split. Same format and rules as questions.yml.
+# These questions need several steps (a ratio, a comparison of two periods, a ranking
+# inside groups, a change between versions) or use looser wording and relative dates.
+# Gold SQL is verified against the one-year, seed-42 build of pharmacy-warehouse (commit
+# e323dbe), where the last day with data is 2025-12-31, a Wednesday.
+#   - `split: test` questions are held out: never quote them in prompts, domain notes,
+#     the glossary or few-shot examples, and do not tune against them.
+#   - Where the agent could reasonably label a row in several ways (a month, a week, a
+#     weekday), the gold query returns the figures only: extra columns are allowed.
+
+# --- time: relative dates and period comparisons -----------------------------------------
+
+- id: hard-time-01
+  category: time
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: By what percentage did net sales change this month compared with last month?
+  notes: December against November, as a percentage (3.83), not a fraction.
+  gold_sql: >
+    select (sum(s.net_amount) filter (where d.month = 12) - sum(s.net_amount) filter (where d.month = 11))
+           * 100.0 / sum(s.net_amount) filter (where d.month = 11)
+    from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+    where not s.is_voided and d.year = 2025
+
+- id: hard-time-02
+  category: time
+  split: test
+  compare: scalar
+  tags: [business_term]
+  question: How many rupiah more did we sell this quarter than in the previous quarter?
+  gold_sql: >
+    select sum(s.net_amount) filter (where d.quarter = 4) - sum(s.net_amount) filter (where d.quarter = 3)
+    from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+    where not s.is_voided and d.year = 2025
+
+- id: hard-time-03
+  category: time
+  split: dev
+  compare: set
+  question: Net sales for each of the last three complete calendar weeks (Monday to Sunday).
+  notes: The week of 29 December is not complete. Gold returns the three totals only.
+  gold_sql: >
+    select sum(s.net_amount)
+    from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+    where not s.is_voided and d.date_day between date '2025-12-08' and date '2025-12-28'
+    group by date_trunc('week', d.date_day)
+
+- id: hard-time-04
+  category: time
+  split: test
+  compare: scalar
+  question: What were average net sales per day on weekend days last month?
+  notes: November. Total over weekend days divided by the number of weekend days, not the average line.
+  gold_sql: >
+    select sum(s.net_amount) / count(distinct s.date_key)
+    from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+    where not s.is_voided and d.year = 2025 and d.month = 11 and d.is_weekend
+
+- id: hard-time-05
+  category: time
+  split: dev
+  compare: scalar
+  question: How many transactions do we handle on an average Saturday?
+  gold_sql: >
+    select count(distinct s.sale_id) * 1.0 / count(distinct s.date_key)
+    from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+    where not s.is_voided and d.iso_day_of_week = 6
+
+- id: hard-time-06
+  category: time
+  split: test
+  compare: scalar
+  question: >
+    On an average day, how many rupiah more do we sell on a public holiday than on a normal day?
+    Give a negative number if holidays sell less.
+  gold_sql: >
+    with daily as (
+      select d.is_public_holiday as holiday, s.date_key, sum(s.net_amount) as net_sales
+      from marts.fct_sales_line s join marts.dim_date d on d.date_key = s.date_key
+      where not s.is_voided group by 1, 2)
+    select avg(net_sales) filter (where holiday) - avg(net_sales) filter (where not holiday) from daily
+
+# --- join: ratios, rankings inside groups, transactions against lines ----------------------
+
+- id: hard-join-01
+  category: join
+  split: dev
+  compare: set
+  question: >
+    For each pharmacy, which product category brought in the most net sales in 2025?
+    Branch code and category.
+  notes: Category as it was at the time of sale. By today's category one branch gets a different answer.
+  gold_sql: >
+    select branch_code, category_name from (
+      select b.branch_code, p.category_name,
+             row_number() over (partition by b.branch_code order by sum(s.net_amount) desc) as rank_in_branch
+      from marts.fct_sales_line s
+      join marts.dim_branch b on b.branch_key = s.branch_key
+      join marts.dim_product p on p.product_key = s.product_key
+      where not s.is_voided and b.branch_type = 'store'
+      group by 1, 2)
+    where rank_in_branch = 1
+
+- id: hard-join-02
+  category: join
+  split: test
+  compare: set
+  question: >
+    For each payment method, what share of transactions included a prescription?
+    Payment method and the share as a fraction between 0 and 1.
+  notes: Transactions, not lines. The share of lines is higher for every method.
+  gold_sql: >
+    select p.payment_method,
+           count(distinct s.sale_id) filter (where p.is_prescription) * 1.0 / count(distinct s.sale_id)
+    from marts.fct_sales_line s join marts.dim_sale_profile p on p.sale_profile_key = s.sale_profile_key
+    where not s.is_voided group by 1
+
+- id: hard-join-03
+  category: join
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: >
+    How many rupiah bigger is the average member basket than the average non-member basket?
+    Give a negative number if it is smaller.
+  notes: A basket is one transaction, not one line.
+  gold_sql: >
+    with basket as (
+      select sale_id, member_key <> '-1' as is_member, sum(net_amount) as net_amount
+      from marts.fct_sales_line where not is_voided group by 1, 2)
+    select avg(net_amount) filter (where is_member) - avg(net_amount) filter (where not is_member) from basket
+
+- id: hard-join-04
+  category: join
+  split: test
+  compare: first
+  question: Which cashier rang up the most transactions in 2025?
+  gold_sql: >
+    select arg_max(employee_name, sales) from (
+      select e.employee_id, any_value(e.employee_name) as employee_name, count(distinct s.sale_id) as sales
+      from marts.fct_sales_line s join marts.dim_employee e on e.employee_key = s.cashier_key
+      where not s.is_voided group by 1)
+
+- id: hard-join-05
+  category: join
+  split: dev
+  compare: scalar
+  question: What share of transactions had three or more line items? A fraction between 0 and 1.
+  gold_sql: >
+    select avg(case when lines >= 3 then 1.0 else 0.0 end) from (
+      select sale_id, count(*) as lines from marts.fct_sales_line where not is_voided group by 1)
+
+- id: hard-join-06
+  category: join
+  split: test
+  compare: scalar
+  question: What share of net sales came from products that need a prescription? A fraction between 0 and 1.
+  notes: By the product's rule, not by whether the sale carried a prescription (that gives 0.22).
+  gold_sql: >
+    select sum(s.net_amount) filter (where p.requires_prescription) / sum(s.net_amount)
+    from marts.fct_sales_line s join marts.dim_product p on p.product_key = s.product_key
+    where not s.is_voided
+
+- id: hard-join-07
+  category: join
+  split: test
+  compare: scalar
+  question: What share of this month's transactions were made by members? A fraction between 0 and 1.
+  gold_sql: >
+    select count(distinct sale_id) filter (where member_key <> '-1') * 1.0 / count(distinct sale_id)
+    from marts.fct_sales_line where not is_voided and date_key between 20251201 and 20251231
+
+- id: hard-join-08
+  category: join
+  split: dev
+  compare: scalar
+  question: >
+    How much stock, in rupiah at cost, was written off as damaged or expired in 2025?
+    Give a positive number.
+  gold_sql: >
+    select -sum(stock_value) from marts.fct_stock_movement
+    where movement_type = 'adjustment' and adjustment_reason in ('damaged', 'expired')
+      and date_key between 20250101 and 20251231
+
+# --- scd2: changes between versions, people counted once ------------------------------------
+
+- id: hard-scd2-01
+  category: scd2
+  split: dev
+  compare: scalar
+  question: How many products had their selling price changed at least once?
+  notes: 71 products have more than one version; 66 of them changed price.
+  gold_sql: >
+    with versions as (
+      select product_id, unit_price,
+             lag(unit_price) over (partition by product_id order by valid_from) as previous_price
+      from marts.dim_product)
+    select count(distinct product_id) from versions
+    where previous_price is not null and unit_price <> previous_price
+
+- id: hard-scd2-02
+  category: scd2
+  split: test
+  compare: scalar
+  question: How many employees have worked at more than one branch?
+  gold_sql: >
+    select count(*) from (
+      select employee_id from marts.dim_employee where employee_key <> '-1'
+      group by 1 having count(distinct branch_code) > 1)
+
+- id: hard-scd2-03
+  category: scd2
+  split: test
+  compare: scalar
+  question: How many members have moved up a loyalty tier at least once?
+  notes: 1,250 members have more than one version; 950 of them changed tier.
+  gold_sql: >
+    with versions as (
+      select member_id, member_tier,
+             lag(member_tier) over (partition by member_id order by valid_from) as previous_tier
+      from marts.dim_member where is_member)
+    select count(distinct member_id) from versions
+    where (previous_tier = 'basic' and member_tier in ('silver', 'gold'))
+       or (previous_tier = 'silver' and member_tier = 'gold')
+
+- id: hard-scd2-04
+  category: scd2
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: Of the members who signed up in January 2025, how many bought something in December 2025?
+  notes: Counting member keys happens to give the same number (72) in this data, so this question does not catch that mistake.
+  gold_sql: >
+    select count(distinct m.member_id)
+    from marts.fct_sales_line s join marts.dim_member m on m.member_key = s.member_key
+    where not s.is_voided and m.is_member and m.cohort_month = date '2025-01-01'
+      and s.date_key between 20251201 and 20251231
+
+- id: hard-scd2-05
+  category: scd2
+  split: test
+  compare: scalar
+  tags: [business_term]
+  question: How many members are repeat customers, with more than one purchase in 2025?
+  gold_sql: >
+    select count(*) from (
+      select m.member_id
+      from marts.fct_sales_line s join marts.dim_member m on m.member_key = s.member_key
+      where not s.is_voided and m.is_member
+      group by 1 having count(distinct s.sale_id) > 1)
+
+# --- snapshot: averages over dates, one date per period -------------------------------------
+
+- id: hard-snapshot-01
+  category: snapshot
+  split: dev
+  compare: scalar
+  question: What was the average end-of-day stock value of the whole company last month?
+  notes: November. The total per day, averaged over days; not the average row and not the sum over days.
+  gold_sql: >
+    select avg(stock_value) from (
+      select date_key, sum(stock_value) as stock_value from marts.fct_stock_daily
+      where date_key between 20251101 and 20251130 group by 1)
+
+- id: hard-snapshot-02
+  category: snapshot
+  split: test
+  compare: set
+  question: Total stock value at the end of each month of 2025.
+  notes: Twelve values. The snapshot also holds 2024-12-31. Gold returns the values only.
+  gold_sql: >
+    select sum(f.stock_value)
+    from marts.fct_stock_daily f join marts.dim_date d on d.date_key = f.date_key
+    where d.year = 2025 and d.date_day = last_day(d.date_day)
+    group by d.date_day
+
+- id: hard-snapshot-03
+  category: snapshot
+  split: test
+  compare: scalar
+  question: What is the value of the stock we hold today that will expire within the next 90 days?
+  gold_sql: >
+    select sum(stock_value) from marts.fct_stock_daily
+    where date_key = (select max(date_key) from marts.fct_stock_daily)
+      and days_to_expiry between 0 and 90
+
+# --- accumulating: open orders, comparisons with a promise ----------------------------------
+
+- id: hard-accumulating-01
+  category: accumulating
+  split: dev
+  compare: scalar
+  question: >
+    The supplier that misses its own typical lead time by the most: by how many days, on average,
+    is its first delivery slower than its typical lead time?
+  gold_sql: >
+    select max(gap) from (
+      select s.supplier_code, avg(f.days_order_to_first_receipt) - s.typical_lead_days as gap
+      from marts.fct_purchase_order_line f join marts.dim_supplier s on s.supplier_key = f.supplier_key
+      where f.first_received_date_key <> -1
+      group by s.supplier_code, s.typical_lead_days)
+
+- id: hard-accumulating-02
+  category: accumulating
+  split: dev
+  compare: scalar
+  tags: [business_term]
+  question: >
+    What is the value, at order cost, of goods still to come in on open purchase orders?
+    Cancelled orders do not count.
+  notes: Ordered minus received on lines not yet fully received. Two lines are partly received.
+  gold_sql: >
+    select sum((qty_ordered - qty_received) * unit_cost) from marts.fct_purchase_order_line
+    where po_status in ('ordered', 'partially_received')
+
+- id: hard-accumulating-03
+  category: accumulating
+  split: test
+  compare: first
+  question: Which supplier short-ships most often, as a share of the lines it has delivered?
+  gold_sql: >
+    select arg_max(supplier_code, share) from (
+      select s.supplier_code, avg(case when f.is_short_shipped then 1.0 else 0.0 end) as share
+      from marts.fct_purchase_order_line f join marts.dim_supplier s on s.supplier_key = f.supplier_key
+      where f.first_received_date_key <> -1 group by 1)
+
+# --- unanswerable ---------------------------------------------------------------------------
+
+- id: hard-unanswerable-01
+  category: unanswerable
+  split: dev
+  question: What was our net profit in 2025 after rent and salaries?
+  notes: Gross margin is there; operating costs are not. Answering with gross margin is wrong.
+
+- id: hard-unanswerable-02
+  category: unanswerable
+  split: test
+  question: Which doctor wrote the most prescriptions that we filled?
+  notes: Sales carry a prescription number, not the prescriber.
+
+# --- ambiguous ------------------------------------------------------------------------------
+
+- id: hard-ambiguous-01
+  category: ambiguous
+  split: dev
+  compare: first
+  question: Which month was our best in 2025?
+  notes: >
+    By net sales or gross margin it is December; by number of transactions it is May.
+    The month may be given as a number, a name or the first day of the month.
+  gold_sql:
+    - select 12
+    - select month_name from marts.dim_date where date_key = 20251201
+    - select date '2025-12-01'
+    - select 'December'
+    - select 5
+    - select month_name from marts.dim_date where date_key = 20250501
+    - select date '2025-05-01'
+    - select 'May'

@@ -11,6 +11,8 @@ import yaml
 from evals.score import MODES
 
 QUESTIONS_PATH = Path(__file__).resolve().parent / "questions.yml"
+# Named question sets. "hard" was added when "main" reached its ceiling (spec §7).
+SETS = {"main": QUESTIONS_PATH, "hard": QUESTIONS_PATH.with_name("questions_hard.yml")}
 CATEGORIES = ("single", "join", "scd2", "snapshot", "accumulating", "time", "unanswerable", "ambiguous")
 SPLITS = ("dev", "test")
 FIELDS = {"id", "category", "split", "compare", "question", "gold_sql", "tags", "notes"}

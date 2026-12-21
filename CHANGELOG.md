@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Hard question set: 28 questions, `--set hard` | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Held-out split, variants A, B, D, three runs each: 19/19 everywhere | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variant D, three dev runs: 31, 30, 31 of 31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variants A and B, three dev runs each at temperature 0; reports record the temperature | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -13,6 +14,22 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Hard question set
+
+### Added
+
+- `evals/questions_hard.yml`: 28 harder questions (14 dev, 14 held out) with gold SQL verified on the warehouse: period comparisons, shares, rankings inside groups, changes between dimension versions, averages of daily totals.
+- `python -m evals.run --set hard`; reports from it are named `<time>-<variant>-hard-<split>`, and the report records the set.
+- Three tests for the hard set (240 in total).
+
+### Checked
+
+- 30 plausible wrong queries scored against the gold results: 29 rejected; one gives the same number as the right query in this data and is noted on the question.
+
+### Not done
+
+- The hard set has not been run against a model.
 
 ## 2026-12-21 — Held-out split
 

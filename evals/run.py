@@ -31,7 +31,7 @@ from agent.schema import CARD_PATH, load_card
 from agent.tools import ToolBox
 from agent.trace import write_trace
 from agent.usage import Prices, Usage
-from evals.questions import CATEGORIES, QUESTIONS_PATH, Question, load_questions
+from evals.questions import CATEGORIES, SETS, Question, load_questions
 from evals.score import results_match
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -247,7 +247,7 @@ def _num(value: float | None, pattern: str = "{:.2f}") -> str:
 
 def render_report(meta: dict[str, Any], summary: dict[str, Any], records: list[Record]) -> str:
     lines = [
-        f"# Evaluation: variant {meta['variant']}, {meta['split']} split",
+        f"# Evaluation: variant {meta['variant']}, {meta['split']} split" + (f", {meta['set']} set" if meta.get("set", "main") != "main" else ""),
         "",
         f"- Date: {meta['date']}",
         f"- Model: `{meta['model']}`"
@@ -339,7 +339,8 @@ def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env:
     parser.add_argument("--max-cost", type=float, help="stop the run after this cost (needs prices)")
     parser.add_argument("--db", type=Path)
     parser.add_argument("--card", type=Path, default=CARD_PATH)
-    parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
+    parser.add_argument("--set", choices=sorted(SETS), default="main", dest="question_set", help="question set (default: main)")
+    parser.add_argument("--questions", type=Path, help="a questions file, instead of --set")
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     parser.add_argument("--runs-dir", type=Path, default=ROOT / "runs")
     parser.add_argument("--dry-run", action="store_true", help="check the gold SQL against the warehouse; no model call")
@@ -351,7 +352,9 @@ def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env:
         print(f"error: warehouse file not found: {db_path}", file=sys.stderr)
         return 2
     try:
-        questions = select_questions(load_questions(args.questions), args.split, args.ids, args.limit)
+        # questions.yml is "main", questions_hard.yml is "hard"; the name goes into the report file name.
+        set_name = (args.questions.stem.removeprefix("questions").lstrip("_-") or "main") if args.questions else args.question_set
+        questions = select_questions(load_questions(args.questions or SETS[args.question_set]), args.split, args.ids, args.limit)
         if args.dry_run:
             return check_gold(questions, db_path)
         variant = load_variant(args.variant)
@@ -392,6 +395,7 @@ def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env:
     meta = {
         "variant": variant.name,
         "description": variant.description,
+        "set": set_name,
         "split": args.split if not args.ids else "selected",
         "date": now.date().isoformat(),
         "model": client.model,
@@ -401,7 +405,7 @@ def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env:
         "skipped": outcome.skipped,
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    base = args.out_dir / f"{stamp}-{variant.name}-{meta['split']}"
+    base = args.out_dir / f"{stamp}-{variant.name}-{'' if set_name == 'main' else set_name + '-'}{meta['split']}"
     base.with_suffix(".md").write_text(render_report(meta, summary, outcome.records), encoding="utf-8", newline="\n")
     payload = {"meta": meta, "summary": summary, "records": [asdict(r) for r in outcome.records]}
     base.with_suffix(".json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

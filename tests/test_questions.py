@@ -117,3 +117,46 @@ def test_duplicate_ids_are_refused(tmp_path):
     path.write_text(yaml.safe_dump([entry, entry]), encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate question ids: x"):
         load_questions(path)
+
+
+# --- the hard set (evals/questions_hard.yml) -------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def hard():
+    from evals.questions import SETS
+
+    return load_questions(SETS["hard"])
+
+
+def test_hard_set_is_split_evenly_and_shares_no_id_or_text_with_the_main_set(hard, questions):
+    assert len(hard) >= 25
+    dev = [q for q in hard if q.split == "dev"]
+    assert 0.45 <= len(dev) / len(hard) <= 0.6
+    assert {q.category for q in dev} == {q.category for q in hard if q.split == "test"} | {"ambiguous"}
+    assert not {q.id for q in hard} & {q.id for q in questions}
+    assert not {q.question.lower() for q in hard} & {q.question.lower() for q in questions}
+    assert all(q.question[-1] in ".?" for q in hard)
+
+
+def test_hard_gold_sql_passes_the_guard_and_held_out_ones_are_not_quoted(hard):
+    card = load_card()
+    tables = frozenset(t["name"] for t in card["tables"])
+    prompt = (ROLE + DOMAIN_NOTES).lower()
+    for question in hard:
+        for sql in question.gold_sql:
+            validate(sql, tables=tables, catalog="pharmacy")
+        if question.split == "test":
+            assert question.question.lower() not in prompt, question.id
+
+
+@pytest.mark.skipif(not REAL_WAREHOUSE.is_file(), reason="needs the warehouse built in ../pharmacy-warehouse")
+def test_hard_gold_sql_runs_on_the_real_warehouse(hard):
+    with Warehouse(REAL_WAREHOUSE, max_rows=10_000, timeout=60.0) as warehouse:
+        for question in hard:
+            for sql in question.gold_sql:
+                result = warehouse.run(sql)
+                assert result.row_count >= 1, question.id
+                if question.compare in {"scalar", "first"}:
+                    assert (result.row_count, len(result.columns)) == (1, 1), question.id
+                    assert result.rows[0][0] is not None, question.id
