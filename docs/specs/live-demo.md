@@ -1,6 +1,6 @@
 # Spec: a live demo, "ask the warehouse"
 
-Status: **In progress: the service, the image definition and the front door are written and tested locally; nothing is deployed** · Host: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)) · Decisions still open: §12, items 4 to 6 · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
+Status: **Live since 2026-12-21 at [warehouse.vvizh.com/pharmacy/agent/](https://warehouse.vvizh.com/pharmacy/agent/#demo): deployed and open; one example question answered end to end from the owner's browser. The refusal paths and the limits have not been exercised against the live service** · Host: Cloudflare Containers ([ADR 0006](../adr/0006-the-demo-runs-on-cloudflare-containers.md)) · Decisions still open: §12, items 4 to 6 · Created: 2026-12-21 · Related: [text-to-sql-agent.md](text-to-sql-agent.md), [ADR 0003](../adr/0003-provider-neutral-llm-interface.md), [ADR 0004](../adr/0004-results-page-on-the-warehouse-site.md)
 
 ## 1. Goal
 
