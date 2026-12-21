@@ -8,6 +8,8 @@ A question is correct or it is not. The rules:
   Both results come from the same file, so only floating-point noise needs forgiving; a looser
   tolerance would accept a total of billions of rupiah that is missing one small sale
 - the agent may return extra columns, as long as every gold column is there
+- a date equals its yyyymmdd key (2025-12-25 and 20251225): the warehouse has both for every
+  date, and a question asking for "the date" is answered by either
 - `scalar`: the gold result is one value; the agent's result must be one row that contains it
 - `first`: for "which one is highest" questions. The gold result is one value; the agent's
   first row must contain it, so a full ranking with the winner on top is correct too
@@ -27,6 +29,15 @@ ABS_TOL = 1e-9
 MODES = ("set", "ordered", "scalar", "first")
 
 Rows = list[tuple[Any, ...]]
+
+
+class _Date:
+    """A calendar date, held as its yyyymmdd key."""
+
+    __slots__ = ("key",)
+
+    def __init__(self, key: int) -> None:
+        self.key = key
 
 
 def results_match(gold: Rows, got: Rows, *, mode: str) -> bool:
@@ -103,7 +114,9 @@ def _normalize(value: Any) -> Any:
         return None if math.isnan(number) else number
     if isinstance(value, dt.datetime):
         return value.replace(tzinfo=None).isoformat() if value.tzinfo is None else value.astimezone(dt.UTC).isoformat()
-    if isinstance(value, (dt.date, dt.time)):
+    if isinstance(value, dt.date):
+        return _Date(value.year * 10_000 + value.month * 100 + value.day)
+    if isinstance(value, dt.time):
         return value.isoformat()
     if isinstance(value, (list, tuple)):
         return tuple(_normalize(item) for item in value)
@@ -111,11 +124,22 @@ def _normalize(value: Any) -> Any:
 
 
 def _same(a: Any, b: Any) -> bool:
+    if isinstance(a, _Date) or isinstance(b, _Date):
+        # A date matches the same date, or the integer key of that date.
+        return _date_key(a) is not None and _date_key(a) == _date_key(b)
     if isinstance(a, float) and isinstance(b, float):
         return math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL)
     if isinstance(a, tuple) and isinstance(b, tuple):
         return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b, strict=True))
     return type(a) is type(b) and a == b
+
+
+def _date_key(value: Any) -> int | None:
+    if isinstance(value, _Date):
+        return value.key
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return None
 
 
 def _same_row(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
@@ -134,6 +158,8 @@ def _value_key(value: Any) -> tuple[int, Any]:
         return (0, 0)
     if isinstance(value, bool):
         return (1, value)
+    if isinstance(value, _Date):
+        return (2, float(value.key))  # sorts with its integer key
     if isinstance(value, float):
         return (2, float(f"{value:.9g}"))
     if isinstance(value, str):

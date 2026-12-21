@@ -245,10 +245,11 @@
   category: scd2
   split: dev
   compare: scalar
-  question: How many members hold the gold tier today?
+  question: How many members hold the gold tier today, not counting deleted accounts?
+  notes: Reworded after the first runs. The first wording did not say whether deleted accounts count, and both readings (263 with them, 259 without) were defensible.
   gold_sql: >
     select count(*) from marts.dim_member
-    where is_current and is_member and member_tier = 'gold'
+    where is_current and is_member and not is_deleted and member_tier = 'gold'
 
 - id: scd2-06
   category: scd2

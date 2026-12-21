@@ -245,6 +245,7 @@ Each entry: `id`, `question`, `category`, `gold_sql`, `compare` (`set`, `ordered
 **Scoring.** Execution accuracy: run the agent's final SQL and the gold SQL on the same file and compare results.
 
 - column names and column order are ignored; row order matters only for `ordered`
+- a date equals its yyyymmdd key (2025-12-25 and 20251225): the warehouse has both for every date, and either answers a question that asks for the date
 - numbers match within a relative tolerance of 1e-9; decimals and floats compare by value. Both results come from the same file, so only floating-point noise needs forgiving (the first draft said 1e-6, which would have accepted a yearly total missing one small sale)
 - extra columns in the agent's result are allowed when the gold columns are all present (`set` and `ordered`)
 - `scalar`: the gold result is one value and the agent's result must be one row containing it. `first`, for "which one is highest" questions: the agent's first row must contain the value, so a full ranking with the winner on top also counts
@@ -289,6 +290,30 @@ All thirteen `scd2`, `snapshot`, `unanswerable` and `ambiguous` dev questions we
 One change was made before this run, from a three-question smoke test: the model answered "how many sales lines were voided" with the right number but handed in a two-row breakdown as its final SQL. The `answer` tool and the prompt now say the final SQL must return only what was asked.
 
 Limits of this number: one run, one model, the dev split only, and the prompt was adjusted once against a dev question. The held-out split has not been run. The held-out `time` questions do not include a relative date ("last month"), so that reading is only measured on dev.
+
+### Second run, and what it showed about the evaluation itself
+
+Two rules were added after the first run: no rounding in the final SQL, and "today" is the last day with data even when that day ends a month. Variant B was then run again on the `dev` split, same model. Report: [`evals/results/20261221T060447Z-B-dev.md`](../../evals/results/20261221T060447Z-B-dev.md).
+
+The score was 28/31 again, with different failures:
+
+| Question | First run | Second run | What happened in the second run |
+| --- | --- | --- | --- |
+| `accumulating-02`, `accumulating-03` | wrong (rounded) | right | the rounding rule worked |
+| `time-01` ("last month") | wrong (December) | wrong | the model's stated assumption was now right ("last month is November 2025") but its SQL still filtered on month 12: reasoning and query disagreed |
+| `time-02` (last 7 days) | right | wrong | right figures, but the dates came back as `date_key` (20251225) instead of `date_day`: a false negative of the scorer |
+| `scd2-05` (gold-tier members) | right (263) | wrong (259) | the model left out deleted accounts this time. The question did not say, and both readings are defensible: a flaw in the question |
+
+What was changed, and what was not:
+
+- **Scorer**: a date now equals its yyyymmdd key. Rescored with that rule, the second run is 29/31; the first run is unchanged at 28/31.
+- **Question `scd2-05`** was reworded to say that deleted accounts do not count (gold: 259). Its earlier results are not rescored, since the question changed.
+- **`time-01`** is left as a real failure of the model.
+
+Two lessons for the numbers that will be reported:
+
+- **Run-to-run variation is at least two questions in 31** with this model at the provider's default temperature. A single run cannot separate variants that differ by less than that. Reported numbers need repeated runs (at least three per variant) and, if the provider allows it, `LLM_TEMPERATURE=0`.
+- **The first runs tested the evaluation as much as the agent**: of five distinct failures so far, two were modelling-free presentation choices fixed by a prompt rule, one was a scorer false negative, one an underspecified question, and one a real model error.
 
 ## 8. Variants to compare
 

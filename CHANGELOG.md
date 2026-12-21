@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Second dev run; scorer accepts a date key for a date; one question reworded | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T060447Z-B-dev.md) |
 | 2026-12-21 | – | First evaluation run against a real model: variant B, dev split, 28/31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T055103Z-B-dev.md) |
 | 2026-12-21 | – | Phase 3: evaluation set, scorer, runner; guard fix for two connections | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Phase 2: tools, agent loop, provider-neutral client, CLI, traces | [spec §4](docs/specs/text-to-sql-agent.md#4-tools), [ADR 0003](docs/adr/0003-provider-neutral-llm-interface.md) |
@@ -9,6 +10,25 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Second run, scorer and question fixes
+
+### Added
+
+- `evals/results/20261221T060447Z-B-dev.md` and `.json`: variant B on the dev split again, after two prompt rules. 28 of 31 as scored at the time, 29 of 31 with the scorer fix below.
+
+### Changed
+
+- Prompt: no rounding or formatting of numbers in the final SQL; "today" is the last day with data even when it ends a month.
+- `evals/questions.yml`: `scd2-05` now says deleted accounts do not count (gold 259, was 263). The first wording allowed both readings.
+
+### Fixed
+
+- `evals/score.py`: a date now equals its yyyymmdd key. An answer that returned `date_key` where the gold query returned `date_day` was marked wrong.
+
+### Found
+
+- The two runs fail on different questions (three and three, one in common): run-to-run variation is at least two questions in 31. One failure is a real model error: its stated assumption named November and its SQL filtered on December.
 
 ## 2026-12-21 — First run against a real model
 

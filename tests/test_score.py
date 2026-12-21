@@ -81,6 +81,18 @@ def test_datetime_and_date_are_different_values():
     assert not results_match([(dt.date(2025, 3, 1),)], [(dt.datetime(2025, 3, 1, 0, 0),)], mode="set")
 
 
+def test_a_date_matches_its_yyyymmdd_key():
+    gold = [(dt.date(2025, 12, 25), Decimal("22072000.00")), (dt.date(2025, 12, 26), Decimal("21842400.00"))]
+    by_key = [(20251226, 21842400), (20251225, 22072000)]
+    assert results_match(gold, by_key, mode="set")
+    assert results_match(by_key, gold, mode="set")
+    assert results_match(gold, [by_key[1], by_key[0]], mode="ordered")
+    assert not results_match(gold, [(20251225, 22072000), (20251227, 21842400)], mode="set")
+    assert not results_match([(dt.date(2025, 12, 25),)], [("2025-12-25",)], mode="set")  # a string is not a date
+    assert not results_match([(dt.date(2025, 12, 25),)], [(20251225.5,)], mode="set")
+    assert results_match([(dt.date(2025, 1, 23),)], [(20250123, 67790)], mode="first")
+
+
 def test_empty_results_match_each_other():
     assert results_match([], [], mode="set")
     assert results_match([], [], mode="ordered")

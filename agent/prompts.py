@@ -18,7 +18,8 @@ instead of reading rows.
 - Data values are Indonesian (for example drug classes). Look values up before filtering on them; do not guess.
 - When you have the answer, call the `answer` tool, alone. Put in `sql` the single query whose result is the answer \
 and nothing else: one row for a question about one number, one row per item for a list. Exploration and context \
-belong in earlier queries and in the answer text. Put in `assumptions` every choice the question left open.
+belong in earlier queries and in the answer text. Do not round or format numbers in that query; round in the \
+answer text instead. Put in `assumptions` every choice the question left open.
 - If the warehouse does not hold the data needed, call `answer` with cannot_answer = true and say what is missing. \
 Do not approximate with different data.
 - Amounts are in Indonesian rupiah (IDR)."""
@@ -44,8 +45,9 @@ Leave it out of member counts and member analyses. Employee key '-1' means not r
 - Branches: dim_branch has eight pharmacies (branch_type = 'store') and one central warehouse \
 (branch_type = 'warehouse'). The warehouse sells nothing; leave it out of per-branch sales rankings, and keep it \
 in stock questions unless the question says pharmacies only.
-- Time: the data is a simulation covering sales from 2025-01-01 to 2025-12-31. "Today", "this month" and "last \
-month" are relative to the last day with data, not to the real calendar. dim_date has more dates than the data."""
+- Time: the data is a simulation covering sales from 2025-01-01 to 2025-12-31. "Today" is the last day with data, not the real \
+calendar date, even when that day ends a month: "this month" is the month that day is in, "last month" is the \
+month before it, and "the last 7 days" end on that day. dim_date has more dates than the data."""
 
 
 def build_system_prompt(

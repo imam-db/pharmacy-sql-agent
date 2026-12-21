@@ -66,7 +66,8 @@ ANSWER = ToolSpec(
                     "The single SELECT whose result is the answer and nothing else: only the rows that were asked "
                     "for. A question about one number gets a query returning one row; do not add context rows "
                     "(filter to the group asked about instead of grouping by it) or a comparison the question did "
-                    "not ask for. Put context in `answer`. Leave out when cannot_answer is true."
+                    "not ask for. Do not round or format numbers here; do that in `answer`. Put context in `answer`. "
+                    "Leave out when cannot_answer is true."
                 ),
             },
             "assumptions": {
