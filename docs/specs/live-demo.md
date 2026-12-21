@@ -176,7 +176,7 @@ There are no prices in this repo: the evaluation never recorded cost. So this is
 | --- | --- | --- |
 | 0 | Owner's decisions (§12). ADRs: here, that this repo now hosts a service (it changes ADR 0004's "this repo's part ends at the export"); in vvizh-warehouse, JavaScript and a service call on one page; in pharmacy-warehouse, publishing row-level marts. Confirm the host's limits and prices | all three |
 | 1 | Marts-only DuckDB artefact as a release asset with a checksum | pharmacy-warehouse |
-| 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model. **Done except the run against a real model**, which spends money and is asked first | pharmacy-sql-agent |
+| 2 | `service/`: the app, the event stream, limits, tests with the fake client; run locally against a real model. **Done.** One real question was run through the local service on 2026-12-21: one tool call, an answer with SQL and assumptions, 8,845 tokens, 7.0 seconds | pharmacy-sql-agent |
 | 3 | Container image and deploy to the chosen host, key as a secret, not yet reachable from the page | pharmacy-sql-agent |
 | 4 | Front door Worker: challenge, limits, budget, kill switch, tests | pharmacy-sql-agent |
 | 5 | The form and stream on `/pharmacy/agent/`, behind a flag | vvizh-warehouse |

@@ -37,7 +37,7 @@
 
 ### Not done
 
-- Not run against a real model, not deployed, no front door, no form on the page. The host, the budget, storing questions and the challenge are still the owner's to decide (spec §12).
+- Run against a real model once, locally (one question: one tool call, 8,845 tokens, 7.0 seconds). Not deployed, no front door, no form on the page. The host, the budget, storing questions and the challenge are still the owner's to decide (spec §12).
 
 ## 2026-12-21 — Spec for a live demo
 

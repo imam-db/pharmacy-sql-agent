@@ -19,7 +19,7 @@ A form on the agent page that runs the agent on a visitor's question. Spec: [spe
 | --- | --- | --- |
 | 0 | Decisions and ADRs | Partly: build it, approach A (ADR 0005). Open: host, budget and price, storing questions, Turnstile; ADRs in the other two repos |
 | 1 | Marts-only DuckDB artefact from pharmacy-warehouse | Not started |
-| 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model. Not yet run against a real model |
+| 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model, and one real question through the local service (8,845 tokens, 7.0 s) |
 | 3 | Container image and deploy | Not started: needs the host |
 | 4 | Front door Worker | Not started |
 | 5 | Form on the agent page | Not started |
