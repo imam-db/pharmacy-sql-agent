@@ -2,7 +2,7 @@
 
 A text-to-SQL agent over the star schema of [pharmacy-warehouse](https://github.com/imam-db/pharmacy-warehouse): ask a business question in plain language, get the answer, the SQL behind it, and what it cost.
 
-**Status: phase 4 of 5, in progress.** The agent runs end to end (guarded SQL, tools, loop, CLI, traces) and has an evaluation of 50 questions with verified gold SQL. Results so far, on the 31 development questions with one model, three runs each: the schema card alone (variant A) gets 29 to 30 right, and adding the domain notes (variant B) gets all 31 ([reports](evals/results/)). The prompt was tuned on these questions, so this is not yet an accuracy estimate. The other variants and the held-out split have not been run. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
+**Status: phase 4 of 5, in progress.** The agent runs end to end (guarded SQL, tools, loop, CLI, traces) and has an evaluation of 50 questions with verified gold SQL. Results so far, on the 31 development questions with one model, three runs each: the schema card alone (variant A) gets 29 to 30 right, adding the domain notes (variant B) gets all 31, and putting the full schema in the prompt instead of a `describe_table` tool (variant D) gets 30 to 31 with fewer tool calls ([reports](evals/results/)). The prompt was tuned on these questions, so this is not yet an accuracy estimate. The other variants and the held-out split have not been run. The plan is in the [spec](docs/specs/text-to-sql-agent.md) and the [roadmap](docs/roadmap.md).
 
 What it is meant to show:
 

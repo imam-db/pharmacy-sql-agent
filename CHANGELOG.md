@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Variant D, three dev runs: 31, 30, 31 of 31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Variants A and B, three dev runs each at temperature 0; reports record the temperature | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Second dev run; scorer accepts a date key for a date; one question reworded | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T060447Z-B-dev.md) |
 | 2026-12-21 | – | First evaluation run against a real model: variant B, dev split, 28/31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T055103Z-B-dev.md) |
@@ -11,6 +12,18 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Variant D, three runs
+
+### Added
+
+- Three reports in `evals/results/` (`20261221T08*-D-dev`): 31, 30 and 31 of 31, with 3.0 tool calls per question against B's 3.6 and about the same tokens.
+
+### Found
+
+- `describe_table` does not pay for itself on a 12-table warehouse. The one failure answered an unanswerable question (competitor prices) with the pharmacy's own prices.
+- Correction: variant D keeps the warehouse's dbt descriptions (in the prompt), so no variant yet measures the agent without them.
+- The dev split no longer separates variants A, B and D with this model.
 
 ## 2026-12-21 — Variants A and B, three runs each
 

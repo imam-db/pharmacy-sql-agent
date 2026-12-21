@@ -334,6 +334,19 @@ What this does and does not show:
 
 Cost was not recorded (no prices configured). The six runs used about 2.6 million input tokens, 86% of them read from the provider's cache, and 0.15 million output tokens.
 
+### Variant D, three runs (dev split)
+
+Same model and temperature, 2026-12-21. Reports: `evals/results/20261221T08*-D-dev.md`.
+
+| Variant | Run 1 | Run 2 | Run 3 | Failures | Mean tool calls | Tokens per question | Latency p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D: B without `describe_table`, full schema in the prompt | 31/31 | 30/31 | 31/31 | `unanswerable-01` once | 3.0 | about 14,900 | 8.7 to 9.7 s |
+
+- **`describe_table` does not pay for itself on this split.** D matches B's accuracy within one question, with 0.6 fewer tool calls and about the same tokens and latency: the larger prompt is read from the cache, so it costs little. With a warehouse of 12 tables the whole schema fits in the prompt; the tool would matter for a schema that does not.
+- **The one failure is the more serious kind**: asked what competing pharmacies charge, the agent answered with the pharmacy's own prices instead of saying the warehouse has no competitor data. It refused correctly in the other two runs.
+- **Correction to the note above**: D does not remove the warehouse documentation. It moves the same dbt descriptions from the tool into the prompt. No variant measures the agent without that documentation, so "what the documentation is worth" is still unmeasured. A variant with names and types only would measure it.
+- **The dev split no longer separates the variants with this model**: A, B and D all score 29 to 31 of 31. The remaining ways to learn something are the held-out split, a smaller model (variant C) and harder questions.
+
 ## 8. Variants to compare
 
 | Variant | Purpose |
