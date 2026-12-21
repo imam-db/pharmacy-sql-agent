@@ -315,6 +315,25 @@ Two lessons for the numbers that will be reported:
 - **Run-to-run variation is at least two questions in 31** with this model at the provider's default temperature. A single run cannot separate variants that differ by less than that. Reported numbers need repeated runs (at least three per variant) and, if the provider allows it, `LLM_TEMPERATURE=0`.
 - **The first runs tested the evaluation as much as the agent**: of five distinct failures so far, two were modelling-free presentation choices fixed by a prompt rule, one was a scorer false negative, one an underspecified question, and one a real model error.
 
+### Variants A and B, three runs each (dev split)
+
+Model `deepseek-v4.1-flash-1017`, temperature 0, 2026-12-21, after the prompt, scorer and question changes above. Reports: `evals/results/20261221T08*-A-dev.md` and `-B-dev.md`.
+
+| Variant | Run 1 | Run 2 | Run 3 | Failures | Mean tool calls | Tokens per question |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: schema card only | 30/31 | 30/31 | 29/31 | `time-01` in all three; `scd2-04` once | 4.3 | about 14,800 |
+| B: A plus domain notes | 31/31 | 31/31 | 31/31 | none | 3.6 | about 14,400 |
+
+What this does and does not show:
+
+- **Temperature 0 narrows the variation but does not remove it**: A lost a second question in one run of three.
+- **The domain notes are worth one question here**, `time-01` ("last month"): the rule that "today" is the last day with data exists only in the notes. They also save about 0.7 tool calls per question.
+- **Variant A is not a naive baseline.** It reads the warehouse's own dbt descriptions through `describe_table` (49 of 164 tool calls in one run), and those already say "filter `not is_voided` for sales figures" and "product version in effect at the time of the event". Most of the modelling knowledge reaches the model from the warehouse documentation, not from the notes. Variant D (no `describe_table`) is the comparison that will show what that documentation is worth.
+- **The dev split is saturated and was tuned on.** B's 31/31 comes after two prompt changes, one scorer fix and one reworded question, all prompted by dev failures. It is not an estimate of accuracy on new questions; the held-out split is, and it has not been run.
+- With 31 questions, a difference of one question between variants is within what one more run could change.
+
+Cost was not recorded (no prices configured). The six runs used about 2.6 million input tokens, 86% of them read from the provider's cache, and 0.15 million output tokens.
+
 ## 8. Variants to compare
 
 | Variant | Purpose |

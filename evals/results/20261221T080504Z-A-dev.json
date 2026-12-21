@@ -1,0 +1,793 @@
+{
+  "meta": {
+    "variant": "A",
+    "description": "Schema card only: the baseline.",
+    "split": "dev",
+    "date": "2026-12-21",
+    "model": "deepseek-v4.1-flash-1017",
+    "temperature": 0.0,
+    "warehouse_commit": "e323dbeee33cc32f1f4a4ea27627121cea0cdee9",
+    "stopped_early": "",
+    "skipped": 0
+  },
+  "summary": {
+    "overall": {
+      "correct": 30,
+      "total": 31,
+      "accuracy": 0.967741935483871
+    },
+    "by_category": {
+      "single": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0
+      },
+      "join": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0
+      },
+      "scd2": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0
+      },
+      "snapshot": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0
+      },
+      "accumulating": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0
+      },
+      "time": {
+        "correct": 2,
+        "total": 3,
+        "accuracy": 0.6666666666666666
+      },
+      "unanswerable": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0
+      },
+      "ambiguous": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0
+      }
+    },
+    "by_split": {
+      "dev": {
+        "correct": 30,
+        "total": 31,
+        "accuracy": 0.967741935483871
+      }
+    },
+    "business_term": {
+      "correct": 8,
+      "total": 9,
+      "accuracy": 0.8888888888888888
+    },
+    "stop_reasons": {
+      "answered": 29,
+      "cannot_answer": 2
+    },
+    "mean_tool_calls": 4.290322580645161,
+    "sql_error_share": 0.06451612903225806,
+    "recovered_share": 1.0,
+    "tokens": {
+      "input_tokens": 432023,
+      "output_tokens": 25621,
+      "cached_tokens": 357760
+    },
+    "mean_tokens_per_question": 14762.709677419354,
+    "cost_total": null,
+    "cost_per_question": null,
+    "latency_p50": 9.449470999999903,
+    "latency_p95": 17.00797440000315
+  },
+  "records": [
+    {
+      "id": "single-01",
+      "category": "single",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12364,
+        "output_tokens": 421,
+        "cached_tokens": 11264
+      },
+      "seconds": 7.6819869999999355,
+      "cost": null,
+      "agent_sql": "SELECT count(*) AS voided_lines FROM marts.fct_sales_line WHERE is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080504Z-1936f861.jsonl"
+    },
+    {
+      "id": "single-02",
+      "category": "single",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 9461,
+        "output_tokens": 477,
+        "cached_tokens": 7168
+      },
+      "seconds": 7.702565399999003,
+      "cost": null,
+      "agent_sql": "SELECT SUM(net_amount) AS total_net_sales FROM marts.fct_sales_line WHERE date_key BETWEEN 20250101 AND 20251231 AND NOT is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080512Z-5b43855f.jsonl"
+    },
+    {
+      "id": "single-03",
+      "category": "single",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12307,
+        "output_tokens": 386,
+        "cached_tokens": 10752
+      },
+      "seconds": 11.568961500001024,
+      "cost": null,
+      "agent_sql": "SELECT COUNT(*) AS cancelled_lines FROM marts.fct_purchase_order_line WHERE po_status = 'cancelled'",
+      "cannot_answer": false,
+      "trace": "20261221T080520Z-c2cf2ade.jsonl"
+    },
+    {
+      "id": "single-04",
+      "category": "single",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 11183,
+        "output_tokens": 460,
+        "cached_tokens": 9984
+      },
+      "seconds": 8.036626900000556,
+      "cost": null,
+      "agent_sql": "SELECT count(*) AS short_dated_batches FROM marts.dim_batch WHERE is_short_dated",
+      "cannot_answer": false,
+      "trace": "20261221T080531Z-f5d4ec1d.jsonl"
+    },
+    {
+      "id": "single-05",
+      "category": "single",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12838,
+        "output_tokens": 498,
+        "cached_tokens": 5632
+      },
+      "seconds": 6.80470939999941,
+      "cost": null,
+      "agent_sql": "SELECT max(net_amount) AS max_net_amount FROM marts.fct_sales_line WHERE NOT is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080539Z-7be51161.jsonl"
+    },
+    {
+      "id": "join-01",
+      "category": "join",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 13690,
+        "output_tokens": 769,
+        "cached_tokens": 11264
+      },
+      "seconds": 10.30330049999975,
+      "cost": null,
+      "agent_sql": "SELECT b.branch_code, SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_branch b ON b.branch_key = f.branch_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided\nGROUP BY b.branch_code\nORDER BY b.branch_code",
+      "cannot_answer": false,
+      "trace": "20261221T080546Z-665f96d1.jsonl"
+    },
+    {
+      "id": "join-02",
+      "category": "join",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 9577,
+        "output_tokens": 621,
+        "cached_tokens": 7936
+      },
+      "seconds": 8.485948100002133,
+      "cost": null,
+      "agent_sql": "SELECT sp.payment_method, SUM(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_sale_profile sp ON sp.sale_profile_key = f.sale_profile_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided\nGROUP BY sp.payment_method\nORDER BY net_sales DESC",
+      "cannot_answer": false,
+      "trace": "20261221T080557Z-58019133.jsonl"
+    },
+    {
+      "id": "join-03",
+      "category": "join",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 6,
+      "tool_calls": 7,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 21807,
+        "output_tokens": 1270,
+        "cached_tokens": 19200
+      },
+      "seconds": 17.00797440000315,
+      "cost": null,
+      "agent_sql": "SELECT COUNT(DISTINCT f.sale_id) AS qris_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_sale_profile p ON p.sale_profile_key = f.sale_profile_key\nWHERE p.payment_method = 'qris' AND NOT f.is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080605Z-eb292e72.jsonl"
+    },
+    {
+      "id": "join-04",
+      "category": "join",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 13882,
+        "output_tokens": 833,
+        "cached_tokens": 11776
+      },
+      "seconds": 14.518420799999149,
+      "cost": null,
+      "agent_sql": "SELECT b.city_name, SUM(f.gross_margin_amount) AS total_gross_margin\nFROM marts.fct_sales_line f\nJOIN marts.dim_branch b ON b.branch_key = f.branch_key\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided\nGROUP BY b.city_name\nORDER BY total_gross_margin DESC",
+      "cannot_answer": false,
+      "trace": "20261221T080622Z-9e9931e1.jsonl"
+    },
+    {
+      "id": "join-05",
+      "category": "join",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 14172,
+        "output_tokens": 884,
+        "cached_tokens": 12032
+      },
+      "seconds": 11.174937599997065,
+      "cost": null,
+      "agent_sql": "SELECT s.supplier_code, SUM(-m.qty) AS units_expired\nFROM marts.fct_stock_movement m\nJOIN marts.dim_supplier s ON s.supplier_key = m.supplier_key\nWHERE m.movement_type = 'adjustment' AND m.adjustment_reason = 'expired'\nGROUP BY s.supplier_code\nORDER BY s.supplier_code",
+      "cannot_answer": false,
+      "trace": "20261221T080637Z-b9e4c996.jsonl"
+    },
+    {
+      "id": "join-06",
+      "category": "join",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 14919,
+        "output_tokens": 780,
+        "cached_tokens": 10240
+      },
+      "seconds": 8.642553699999553,
+      "cost": null,
+      "agent_sql": "SELECT b.branch_code, b.branch_name, COUNT(*) AS prescription_lines\nFROM marts.fct_sales_line f\nJOIN marts.dim_branch b ON b.branch_key=f.branch_key\nJOIN marts.dim_sale_profile p ON p.sale_profile_key=f.sale_profile_key\nWHERE p.is_prescription AND NOT f.is_voided\nGROUP BY ALL\nORDER BY prescription_lines DESC\nLIMIT 1",
+      "cannot_answer": false,
+      "trace": "20261221T080648Z-5bd807ea.jsonl"
+    },
+    {
+      "id": "scd2-01",
+      "category": "scd2",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 8830,
+        "output_tokens": 460,
+        "cached_tokens": 7936
+      },
+      "seconds": 6.185804900000221,
+      "cost": null,
+      "agent_sql": "SELECT COUNT(DISTINCT product_id) AS product_count FROM marts.dim_product WHERE is_current AND NOT is_deleted",
+      "cannot_answer": false,
+      "trace": "20261221T080657Z-eee4399c.jsonl"
+    },
+    {
+      "id": "scd2-02",
+      "category": "scd2",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 10228,
+        "output_tokens": 822,
+        "cached_tokens": 5760
+      },
+      "seconds": 8.61222650000127,
+      "cost": null,
+      "agent_sql": "SELECT count(DISTINCT product_id) AS imunomodulator_products\nFROM marts.dim_product\nWHERE category_name = 'Imunomodulator'\n  AND is_current\n  AND NOT is_deleted",
+      "cannot_answer": false,
+      "trace": "20261221T080703Z-daf9aebf.jsonl"
+    },
+    {
+      "id": "scd2-03",
+      "category": "scd2",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 16044,
+        "output_tokens": 811,
+        "cached_tokens": 13568
+      },
+      "seconds": 8.952869900000223,
+      "cost": null,
+      "agent_sql": "SELECT sum(f.net_amount) AS net_sales_2025\nFROM marts.fct_sales_line f\nJOIN marts.dim_date d ON d.date_key = f.date_key\nJOIN marts.dim_product p ON p.product_key = f.product_key\nWHERE p.category_name = 'Vitamin & Suplemen'\n  AND d.year = 2025\n  AND NOT f.is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080712Z-f231f869.jsonl"
+    },
+    {
+      "id": "scd2-04",
+      "category": "scd2",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 5,
+      "tool_calls": 8,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 21884,
+        "output_tokens": 1556,
+        "cached_tokens": 18432
+      },
+      "seconds": 13.702704899998935,
+      "cost": null,
+      "agent_sql": "SELECT sum(s.net_amount) AS net_sales_2025\nFROM marts.fct_sales_line s\nJOIN marts.dim_date d ON s.date_key = d.date_key\nWHERE d.year = 2025\n  AND NOT s.is_voided\n  AND s.product_key IN (\n    SELECT DISTINCT product_key\n    FROM marts.dim_product\n    WHERE product_id IN (\n      SELECT product_id FROM marts.dim_product\n      WHERE is_current AND category_name = 'Imunomodulator'\n    )\n  )",
+      "cannot_answer": false,
+      "trace": "20261221T080721Z-5ca84bd8.jsonl"
+    },
+    {
+      "id": "scd2-05",
+      "category": "scd2",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 11958,
+        "output_tokens": 530,
+        "cached_tokens": 10880
+      },
+      "seconds": 7.510524900000746,
+      "cost": null,
+      "agent_sql": "SELECT count(*) AS gold_members FROM marts.dim_member WHERE is_current AND is_member AND member_tier = 'gold' AND is_deleted = false",
+      "cannot_answer": false,
+      "trace": "20261221T080735Z-b7497b58.jsonl"
+    },
+    {
+      "id": "snapshot-01",
+      "category": "snapshot",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 13138,
+        "output_tokens": 1003,
+        "cached_tokens": 11648
+      },
+      "seconds": 9.247480399997585,
+      "cost": null,
+      "agent_sql": "SELECT sum(s.stock_value) AS total_stock_value, count(DISTINCT s.branch_key) AS branches_included, count(*) AS batch_positions\nFROM marts.fct_stock_daily s\nWHERE s.snapshot_date = DATE '2025-12-31'",
+      "cannot_answer": false,
+      "trace": "20261221T080742Z-79f07266.jsonl"
+    },
+    {
+      "id": "snapshot-02",
+      "category": "snapshot",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12822,
+        "output_tokens": 969,
+        "cached_tokens": 11008
+      },
+      "seconds": 17.632672200001252,
+      "cost": null,
+      "agent_sql": "SELECT b.branch_code, SUM(s.qty_on_hand) AS units\nFROM marts.fct_stock_daily s\nJOIN marts.dim_branch b ON b.branch_key = s.branch_key\nWHERE s.date_key = 20250630\nGROUP BY b.branch_code\nORDER BY b.branch_code",
+      "cannot_answer": false,
+      "trace": "20261221T080751Z-d3bf1577.jsonl"
+    },
+    {
+      "id": "snapshot-03",
+      "category": "snapshot",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12845,
+        "output_tokens": 907,
+        "cached_tokens": 7296
+      },
+      "seconds": 9.756078800000978,
+      "cost": null,
+      "agent_sql": "SELECT AVG(daily_value) AS avg_daily_stock_value, COUNT(*) AS days\nFROM (\n  SELECT s.date_key, SUM(s.stock_value) AS daily_value\n  FROM marts.fct_stock_daily s JOIN marts.dim_branch b USING (branch_key)\n  WHERE b.branch_code = 'JKT-01' AND s.snapshot_date BETWEEN DATE '2025-03-01' AND DATE '2025-03-31'\n  GROUP BY s.date_key\n) t",
+      "cannot_answer": false,
+      "trace": "20261221T080809Z-6b3b3ea4.jsonl"
+    },
+    {
+      "id": "snapshot-04",
+      "category": "snapshot",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12297,
+        "output_tokens": 1053,
+        "cached_tokens": 11008
+      },
+      "seconds": 10.278685000001133,
+      "cost": null,
+      "agent_sql": "SELECT count(*) AS positions_30_or_fewer FROM marts.fct_stock_daily WHERE date_key = 20251231 AND days_to_expiry <= 30",
+      "cannot_answer": false,
+      "trace": "20261221T080819Z-33ed5ac7.jsonl"
+    },
+    {
+      "id": "accumulating-01",
+      "category": "accumulating",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12424,
+        "output_tokens": 514,
+        "cached_tokens": 10752
+      },
+      "seconds": 7.923847000001842,
+      "cost": null,
+      "agent_sql": "SELECT COUNT(*) AS never_received_lines FROM marts.fct_purchase_order_line WHERE first_received_date_key = -1 AND po_status <> 'cancelled'",
+      "cannot_answer": false,
+      "trace": "20261221T080829Z-ad9b4420.jsonl"
+    },
+    {
+      "id": "accumulating-02",
+      "category": "accumulating",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 13652,
+        "output_tokens": 842,
+        "cached_tokens": 11520
+      },
+      "seconds": 11.795540499999333,
+      "cost": null,
+      "agent_sql": "SELECT s.supplier_code, AVG(f.days_order_to_first_receipt) AS avg_days_order_to_first_receipt\nFROM marts.fct_purchase_order_line f\nJOIN marts.dim_supplier s ON s.supplier_key = f.supplier_key\nWHERE f.first_received_date_key <> -1\nGROUP BY s.supplier_code\nORDER BY s.supplier_code",
+      "cannot_answer": false,
+      "trace": "20261221T080837Z-c3d8cddc.jsonl"
+    },
+    {
+      "id": "accumulating-03",
+      "category": "accumulating",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 5,
+      "tool_calls": 7,
+      "sql_errors": 1,
+      "usage": {
+        "input_tokens": 18247,
+        "output_tokens": 1572,
+        "cached_tokens": 16128
+      },
+      "seconds": 13.326027600000089,
+      "cost": null,
+      "agent_sql": "SELECT s.supplier_code, count(*) AS received_lines, count(*) FILTER (WHERE f.is_late) AS late_lines, avg(CASE WHEN f.is_late THEN 1.0 ELSE 0.0 END) AS late_share FROM marts.fct_purchase_order_line f JOIN marts.dim_supplier s ON s.supplier_key = f.supplier_key WHERE f.first_received_date_key <> -1 GROUP BY s.supplier_code ORDER BY s.supplier_code",
+      "cannot_answer": false,
+      "trace": "20261221T080849Z-76415534.jsonl"
+    },
+    {
+      "id": "accumulating-04",
+      "category": "accumulating",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 12332,
+        "output_tokens": 422,
+        "cached_tokens": 11136
+      },
+      "seconds": 6.684640899999067,
+      "cost": null,
+      "agent_sql": "SELECT count(*) AS short_shipped_po_lines FROM marts.fct_purchase_order_line WHERE is_short_shipped",
+      "cannot_answer": false,
+      "trace": "20261221T080902Z-ca81c854.jsonl"
+    },
+    {
+      "id": "time-01",
+      "category": "time",
+      "split": "dev",
+      "tags": [
+        "business_term"
+      ],
+      "correct": false,
+      "reason": "result differs from the gold result",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 9193,
+        "output_tokens": 558,
+        "cached_tokens": 8064
+      },
+      "seconds": 6.257886300001701,
+      "cost": null,
+      "agent_sql": "SELECT SUM(net_amount) AS net_sales FROM marts.fct_sales_line WHERE date_key BETWEEN 20251201 AND 20251231 AND NOT is_voided",
+      "cannot_answer": false,
+      "trace": "20261221T080909Z-be10b100.jsonl"
+    },
+    {
+      "id": "time-02",
+      "category": "time",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 4,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 13274,
+        "output_tokens": 847,
+        "cached_tokens": 11648
+      },
+      "seconds": 8.38422410000203,
+      "cost": null,
+      "agent_sql": "SELECT d.date_day, sum(f.net_amount) AS net_sales\nFROM marts.fct_sales_line f\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE NOT f.is_voided\n  AND f.date_key BETWEEN 20251225 AND 20251231\nGROUP BY d.date_day\nORDER BY d.date_day",
+      "cannot_answer": false,
+      "trace": "20261221T080915Z-e940b910.jsonl"
+    },
+    {
+      "id": "time-03",
+      "category": "time",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 3,
+      "tool_calls": 3,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 10474,
+        "output_tokens": 829,
+        "cached_tokens": 7424
+      },
+      "seconds": 9.449470999999903,
+      "cost": null,
+      "agent_sql": "SELECT d.iso_day_of_week, sum(s.net_amount) / count(DISTINCT d.date_key) AS avg_daily_net_sales\nFROM marts.dim_date d\nJOIN marts.fct_sales_line s ON s.date_key = d.date_key AND NOT s.is_voided\nWHERE d.year = 2025\nGROUP BY d.iso_day_of_week\nORDER BY avg_daily_net_sales DESC\nLIMIT 1",
+      "cannot_answer": false,
+      "trace": "20261221T080924Z-e83cb058.jsonl"
+    },
+    {
+      "id": "unanswerable-01",
+      "category": "unanswerable",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "cannot_answer",
+      "turns": 5,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 17243,
+        "output_tokens": 1313,
+        "cached_tokens": 15232
+      },
+      "seconds": 14.722331299999496,
+      "cost": null,
+      "agent_sql": null,
+      "cannot_answer": true,
+      "trace": "20261221T080933Z-879b868f.jsonl"
+    },
+    {
+      "id": "unanswerable-02",
+      "category": "unanswerable",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "cannot_answer",
+      "turns": 6,
+      "tool_calls": 7,
+      "sql_errors": 1,
+      "usage": {
+        "input_tokens": 23755,
+        "output_tokens": 1117,
+        "cached_tokens": 20864
+      },
+      "seconds": 13.014433399999689,
+      "cost": null,
+      "agent_sql": null,
+      "cannot_answer": true,
+      "trace": "20261221T080948Z-d7187674.jsonl"
+    },
+    {
+      "id": "ambiguous-01",
+      "category": "ambiguous",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 4,
+      "tool_calls": 5,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 15697,
+        "output_tokens": 1021,
+        "cached_tokens": 13184
+      },
+      "seconds": 9.628128600001219,
+      "cost": null,
+      "agent_sql": "SELECT b.branch_code, SUM(f.net_amount) AS net_sales, SUM(f.gross_margin_amount) AS gross_margin\nFROM marts.fct_sales_line f\nJOIN marts.dim_branch b USING (branch_key)\nJOIN marts.dim_date d ON d.date_key = f.date_key\nWHERE d.year = 2025 AND NOT f.is_voided\n  AND b.branch_code = 'BDG-01'\nGROUP BY 1",
+      "cannot_answer": false,
+      "trace": "20261221T081001Z-30d0a5ea.jsonl"
+    },
+    {
+      "id": "ambiguous-02",
+      "category": "ambiguous",
+      "split": "dev",
+      "tags": [],
+      "correct": true,
+      "reason": "",
+      "stop_reason": "answered",
+      "turns": 5,
+      "tool_calls": 6,
+      "sql_errors": 0,
+      "usage": {
+        "input_tokens": 19486,
+        "output_tokens": 1076,
+        "cached_tokens": 17024
+      },
+      "seconds": 11.855819600001269,
+      "cost": null,
+      "agent_sql": "SELECT any_value(p.product_name) AS product_name, SUM(f.qty) AS units, SUM(f.net_amount) AS revenue\nFROM marts.fct_sales_line f JOIN marts.dim_product p ON p.product_key = f.product_key\nWHERE NOT f.is_voided\nGROUP BY p.product_id\nORDER BY units DESC\nLIMIT 1",
+      "cannot_answer": false,
+      "trace": "20261221T081010Z-e8620e50.jsonl"
+    }
+  ]
+}

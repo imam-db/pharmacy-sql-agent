@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | – | Variants A and B, three dev runs each at temperature 0; reports record the temperature | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
 | 2026-12-21 | – | Second dev run; scorer accepts a date key for a date; one question reworded | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T060447Z-B-dev.md) |
 | 2026-12-21 | – | First evaluation run against a real model: variant B, dev split, 28/31 | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation), [report](evals/results/20261221T055103Z-B-dev.md) |
 | 2026-12-21 | – | Phase 3: evaluation set, scorer, runner; guard fix for two connections | [spec §7](docs/specs/text-to-sql-agent.md#7-evaluation) |
@@ -10,6 +11,18 @@
 | 2026-12-21 | – | Spec: a static results page joins phase 5 | [spec §10](docs/specs/text-to-sql-agent.md#10-phases) |
 | 2026-12-21 | – | Phase 1: SQL guard with a locked read-only connection, schema card, CI | [spec §6](docs/specs/text-to-sql-agent.md#6-guardrails), [§3](docs/specs/text-to-sql-agent.md#3-architecture) |
 | 2026-12-21 | – | Project documentation foundation | [spec](docs/specs/text-to-sql-agent.md), ADRs [0001](docs/adr/0001-separate-repo-reading-the-warehouse-file.md), [0002](docs/adr/0002-english-only.md) |
+
+## 2026-12-21 — Variants A and B, three runs each
+
+### Added
+
+- Six reports in `evals/results/` (`20261221T08*-A-dev`, `-B-dev`): variant A scores 30, 30 and 29 of 31; variant B scores 31 three times. Temperature 0, `deepseek-v4.1-flash-1017`.
+- Reports now record the temperature (or say the provider's default was used).
+
+### Found
+
+- The domain notes are worth one question on this split ("last month"). Variant A already reads most of the modelling rules from the warehouse's dbt descriptions through `describe_table`.
+- The dev split is saturated and has been tuned on; the held-out split has not been run.
 
 ## 2026-12-21 — Second run, scorer and question fixes
 

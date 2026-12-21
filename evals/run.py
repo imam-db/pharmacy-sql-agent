@@ -250,7 +250,8 @@ def render_report(meta: dict[str, Any], summary: dict[str, Any], records: list[R
         f"# Evaluation: variant {meta['variant']}, {meta['split']} split",
         "",
         f"- Date: {meta['date']}",
-        f"- Model: `{meta['model']}`",
+        f"- Model: `{meta['model']}`"
+        + (f", temperature {meta['temperature']:g}" if meta.get("temperature") is not None else ", provider's default temperature"),
         f"- Variant: {meta['variant']} — {meta['description']}",
         f"- Warehouse commit: `{meta['warehouse_commit'][:7]}`",
         f"- Questions: {summary['overall']['total']} run" + (f", {meta['skipped']} skipped ({meta['stopped_early']})" if meta.get("stopped_early") else ""),
@@ -394,6 +395,7 @@ def main(argv: list[str] | None = None, *, client: LLMClient | None = None, env:
         "split": args.split if not args.ids else "selected",
         "date": now.date().isoformat(),
         "model": client.model,
+        "temperature": getattr(client, "extra_body", {}).get("temperature"),
         "warehouse_commit": card["warehouse"]["commit"],
         "stopped_early": outcome.stopped_early,
         "skipped": outcome.skipped,
