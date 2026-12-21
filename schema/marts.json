@@ -1,0 +1,1160 @@
+{
+  "version": 1,
+  "schema": "marts",
+  "warehouse": {
+    "repo": "imam-db/pharmacy-warehouse",
+    "commit": "e323dbeee33cc32f1f4a4ea27627121cea0cdee9",
+    "dbt_version": "1.12.8"
+  },
+  "tables": [
+    {
+      "name": "dim_batch",
+      "kind": "dimension",
+      "meta": {
+        "scd": 1,
+        "summary": "Supplier lots with expiry date and shelf life at receipt"
+      },
+      "description": "Batches (lots) from suppliers, SCD Type 1. `shelf_days_at_receipt` = remaining shelf life when the batch was first received; `is_short_dated` flags batches with fewer than 210 days left.",
+      "columns": [
+        {
+          "name": "batch_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "batch_id",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "batch_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "sku",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "supplier_code",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "unit_cost",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "received_date",
+          "type": "DATE",
+          "description": "Date (WIB) the batch was first received at the warehouse."
+        },
+        {
+          "name": "shelf_days_at_receipt",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "is_short_dated",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_branch",
+      "kind": "dimension",
+      "meta": {
+        "scd": 1,
+        "summary": "Eight pharmacies and the central warehouse"
+      },
+      "description": "Pharmacy branches and the central warehouse, SCD Type 1.",
+      "columns": [
+        {
+          "name": "branch_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "branch_code",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "branch_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "branch_type",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "city_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "province",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "opened_on",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "is_closed",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_date",
+      "kind": "dimension",
+      "meta": {
+        "summary": "Calendar with national holidays and the rainy season"
+      },
+      "description": "WIB calendar with national public holidays and the rainy season (November–March), plus a row `date_key = -1` for milestones that have not happened yet.",
+      "columns": [
+        {
+          "name": "date_key",
+          "type": "INTEGER",
+          "description": "Date in yyyymmdd format."
+        },
+        {
+          "name": "date_day",
+          "type": "DATE",
+          "description": "Date; NULL only in the special row date_key = -1 (\"Belum terjadi\", i.e. not yet happened)."
+        },
+        {
+          "name": "year",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "quarter",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "month",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "month_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "month_start",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "day_of_month",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "iso_day_of_week",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "day_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_weekend",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "iso_week",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "holiday_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_public_holiday",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "is_rainy_season",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_employee",
+      "kind": "dimension",
+      "meta": {
+        "scd": 2,
+        "summary": "Staff, versioned by branch and role"
+      },
+      "description": "Employees, SCD Type 2 for assigned branch and role. The row `employee_key = '-1'` is for movements without a recorded employee.",
+      "columns": [
+        {
+          "name": "employee_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "employee_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "employee_role",
+          "type": "VARCHAR",
+          "description": "",
+          "values": [
+            "pharmacist",
+            "assistant_pharmacist",
+            "cashier",
+            "warehouse_staff"
+          ]
+        },
+        {
+          "name": "branch_code",
+          "type": "VARCHAR",
+          "description": "Assigned branch in effect in this version (NULL in the special row -1)."
+        },
+        {
+          "name": "branch_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "hired_on",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "valid_to",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_member",
+      "kind": "dimension",
+      "meta": {
+        "scd": 2,
+        "summary": "Loyalty members, versioned by city and tier"
+      },
+      "description": "Members, SCD Type 2 for home city, tier, and deleted status; identity attributes use the latest value. The row `member_key = '-1'` represents non-member customers.",
+      "columns": [
+        {
+          "name": "member_key",
+          "type": "VARCHAR",
+          "description": "Version surrogate key; '-1' for non-members."
+        },
+        {
+          "name": "member_id",
+          "type": "BIGINT",
+          "description": "Natural key; -1 for non-members."
+        },
+        {
+          "name": "member_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "member_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "gender",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "birth_year",
+          "type": "SMALLINT",
+          "description": ""
+        },
+        {
+          "name": "registered_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "registered_date",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "cohort_month",
+          "type": "DATE",
+          "description": "Registration month (WIB), for cohort retention analysis."
+        },
+        {
+          "name": "registered_branch_code",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "city_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "province",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "member_tier",
+          "type": "VARCHAR",
+          "description": "",
+          "values": [
+            "basic",
+            "silver",
+            "gold"
+          ]
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "description": "True in the version after the member is deleted (soft delete in the OLTP)."
+        },
+        {
+          "name": "is_member",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "valid_to",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_product",
+      "kind": "dimension",
+      "meta": {
+        "scd": 2,
+        "summary": "Products, versioned when name, category, drug class, prescription rule or price changes"
+      },
+      "description": "Products, SCD Type 2. A new version is created when name, category, drug class, prescription status, selling price, or deleted status changes. Change points come from the row history of `product` in raw and the `product_price` ranges in the OLTP.",
+      "columns": [
+        {
+          "name": "product_key",
+          "type": "VARCHAR",
+          "description": "Version surrogate key (md5 of product_id and valid_from)."
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": "Natural key from the OLTP."
+        },
+        {
+          "name": "sku",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "product_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "category_name",
+          "type": "VARCHAR",
+          "description": "Therapeutic category in effect in this version."
+        },
+        {
+          "name": "drug_class",
+          "type": "VARCHAR",
+          "description": "Drug class: bebas (over the counter), bebas_terbatas (limited over the counter), keras (prescription-only), psikotropika (psychotropic), narkotika (narcotic).",
+          "values": [
+            "bebas",
+            "bebas_terbatas",
+            "keras",
+            "psikotropika",
+            "narkotika"
+          ]
+        },
+        {
+          "name": "requires_prescription",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "dosage_form",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "strength",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "sales_unit",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "unit_price",
+          "type": "DECIMAL(12,2)",
+          "description": "Selling price per unit in effect in this version."
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": "Start of the version's validity (inclusive)."
+        },
+        {
+          "name": "valid_to",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": "End of the version's validity (exclusive); the current version ends at 9999-12-31."
+        },
+        {
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "description": "True for the version in effect now."
+        }
+      ]
+    },
+    {
+      "name": "dim_sale_profile",
+      "kind": "dimension",
+      "meta": {
+        "summary": "Junk dimension: payment method, prescription, member, late sync"
+      },
+      "description": "Junk dimension per sale: payment method (or \"split\"), with/without prescription, member/general customer, and late sync (> 1 hour after the sale).",
+      "columns": [
+        {
+          "name": "sale_profile_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "payment_method",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_prescription",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "is_member",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "is_late_sync",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "prescription_label",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "customer_label",
+          "type": "VARCHAR",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_supplier",
+      "kind": "dimension",
+      "meta": {
+        "scd": 1,
+        "summary": "Pharmaceutical wholesalers"
+      },
+      "description": "Suppliers (pharmaceutical wholesalers), SCD Type 1.",
+      "columns": [
+        {
+          "name": "supplier_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "supplier_id",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "supplier_code",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "supplier_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "city_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "province",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "typical_lead_days",
+          "type": "SMALLINT",
+          "description": ""
+        },
+        {
+          "name": "is_inactive",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "fct_purchase_order_line",
+      "kind": "fact",
+      "meta": {
+        "fact_type": "accumulating_snapshot",
+        "grain": "One purchase order line"
+      },
+      "description": "Accumulating snapshot of purchasing. **Grain: one purchase order line.** Milestones: ordered, first received, fully received, paid (`date_key = -1` if not yet happened).",
+      "columns": [
+        {
+          "name": "po_line_id",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "po_id",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "po_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "po_status",
+          "type": "VARCHAR",
+          "description": "",
+          "values": [
+            "draft",
+            "ordered",
+            "partially_received",
+            "received",
+            "paid",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "ordered_date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "expected_date_key",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "first_received_date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "fully_received_date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "paid_date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "supplier_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_supplier",
+            "column": "supplier_key"
+          }
+        },
+        {
+          "name": "branch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_branch",
+            "column": "branch_key"
+          }
+        },
+        {
+          "name": "product_key",
+          "type": "VARCHAR",
+          "description": "Product version in effect at the time of the event (SCD2).",
+          "references": {
+            "table": "dim_product",
+            "column": "product_key"
+          }
+        },
+        {
+          "name": "ordered_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "first_received_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "fully_received_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "paid_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "cancelled_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "qty_ordered",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "qty_received",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "first_receipt_qty",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "receipt_count",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "unit_cost",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "ordered_value",
+          "type": "DECIMAL(18,2)",
+          "description": ""
+        },
+        {
+          "name": "received_value",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "days_order_to_first_receipt",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "days_order_to_full_receipt",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "days_receipt_to_payment",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "days_late",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "is_late",
+          "type": "BOOLEAN",
+          "description": "First receipt after the date promised by the supplier."
+        },
+        {
+          "name": "is_short_shipped",
+          "type": "BOOLEAN",
+          "description": "First receipt was less than the quantity ordered."
+        },
+        {
+          "name": "is_fully_received",
+          "type": "BOOLEAN",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "fct_sales_line",
+      "kind": "fact",
+      "meta": {
+        "fact_type": "transaction",
+        "grain": "One line item on one till transaction"
+      },
+      "description": "Sales transaction fact. **Grain: one item row in one cashier sale.** SCD2 dimensions are chosen by the time of the sale. Voided sales stay (`is_voided = true`); filter `not is_voided` for sales figures. Incremental by extract time (`source_extracted_at`) with a 3-day window.",
+      "columns": [
+        {
+          "name": "sale_line_id",
+          "type": "BIGINT",
+          "description": "Natural key of the sale line (OLTP), also the incremental unique key."
+        },
+        {
+          "name": "date_key",
+          "type": "INTEGER",
+          "description": "Sale date (WIB).",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "sold_hour",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "branch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_branch",
+            "column": "branch_key"
+          }
+        },
+        {
+          "name": "product_key",
+          "type": "VARCHAR",
+          "description": "Product version in effect at the time of the event (SCD2).",
+          "references": {
+            "table": "dim_product",
+            "column": "product_key"
+          }
+        },
+        {
+          "name": "member_key",
+          "type": "VARCHAR",
+          "description": "Member version at the time of the sale; '-1' for non-members.",
+          "references": {
+            "table": "dim_member",
+            "column": "member_key"
+          }
+        },
+        {
+          "name": "cashier_key",
+          "type": "VARCHAR",
+          "description": "Cashier version at the time of the sale (the cashier's branch is recorded as of their transfers).",
+          "references": {
+            "table": "dim_employee",
+            "column": "employee_key"
+          }
+        },
+        {
+          "name": "batch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_batch",
+            "column": "batch_key"
+          }
+        },
+        {
+          "name": "sale_profile_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_sale_profile",
+            "column": "sale_profile_key"
+          }
+        },
+        {
+          "name": "sale_id",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "sale_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "line_no",
+          "type": "SMALLINT",
+          "description": ""
+        },
+        {
+          "name": "prescription_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "sale_status",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_voided",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "sold_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "synced_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "voided_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "qty",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "unit_price",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "gross_amount",
+          "type": "DECIMAL(18,2)",
+          "description": ""
+        },
+        {
+          "name": "discount_amount",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "net_amount",
+          "type": "DECIMAL(19,2)",
+          "description": "qty × unit_price − discount_amount."
+        },
+        {
+          "name": "cogs_amount",
+          "type": "DECIMAL(18,2)",
+          "description": "Cost of goods sold = qty × cost per unit of the batch sold (FEFO)."
+        },
+        {
+          "name": "gross_margin_amount",
+          "type": "DECIMAL(20,2)",
+          "description": "net_amount − cogs_amount."
+        },
+        {
+          "name": "source_extracted_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "fct_stock_daily",
+      "kind": "fact",
+      "meta": {
+        "fact_type": "periodic_snapshot",
+        "grain": "One batch at one branch at the end of one day"
+      },
+      "description": "Periodic snapshot of stock. **Grain: one batch at one branch at the end of one day (WIB)**, only positions with stock > 0. Filled from the `stock_batch` version history in raw.",
+      "columns": [
+        {
+          "name": "date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "snapshot_date",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "branch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_branch",
+            "column": "branch_key"
+          }
+        },
+        {
+          "name": "product_key",
+          "type": "VARCHAR",
+          "description": "Product version in effect at the time of the event (SCD2).",
+          "references": {
+            "table": "dim_product",
+            "column": "product_key"
+          }
+        },
+        {
+          "name": "batch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_batch",
+            "column": "batch_key"
+          }
+        },
+        {
+          "name": "supplier_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_supplier",
+            "column": "supplier_key"
+          }
+        },
+        {
+          "name": "qty_on_hand",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "unit_cost",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "stock_value",
+          "type": "DECIMAL(18,2)",
+          "description": ""
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATE",
+          "description": ""
+        },
+        {
+          "name": "days_to_expiry",
+          "type": "BIGINT",
+          "description": "Days left until expiry, counted from the snapshot date."
+        },
+        {
+          "name": "expiry_bucket",
+          "type": "VARCHAR",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "fct_stock_movement",
+      "kind": "fact",
+      "meta": {
+        "fact_type": "transaction",
+        "grain": "One stock movement of one batch at one branch"
+      },
+      "description": "Transaction fact of stock movements. **Grain: one stock movement of one batch at one branch** (receipt, sale, void_return, transfer_out, transfer_in, adjustment). `qty` is signed: positive in, negative out.",
+      "columns": [
+        {
+          "name": "movement_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "movement_type",
+          "type": "VARCHAR",
+          "description": "",
+          "values": [
+            "receipt",
+            "sale",
+            "void_return",
+            "transfer_out",
+            "transfer_in",
+            "adjustment"
+          ]
+        },
+        {
+          "name": "adjustment_reason",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "date_key",
+          "type": "INTEGER",
+          "description": "",
+          "references": {
+            "table": "dim_date",
+            "column": "date_key"
+          }
+        },
+        {
+          "name": "branch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_branch",
+            "column": "branch_key"
+          }
+        },
+        {
+          "name": "product_key",
+          "type": "VARCHAR",
+          "description": "Product version in effect at the time of the event (SCD2).",
+          "references": {
+            "table": "dim_product",
+            "column": "product_key"
+          }
+        },
+        {
+          "name": "batch_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_batch",
+            "column": "batch_key"
+          }
+        },
+        {
+          "name": "supplier_key",
+          "type": "VARCHAR",
+          "description": "",
+          "references": {
+            "table": "dim_supplier",
+            "column": "supplier_key"
+          }
+        },
+        {
+          "name": "employee_key",
+          "type": "VARCHAR",
+          "description": "Employee who recorded it; '-1' if not recorded (transfer).",
+          "references": {
+            "table": "dim_employee",
+            "column": "employee_key"
+          }
+        },
+        {
+          "name": "reference_no",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "moved_at",
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "description": ""
+        },
+        {
+          "name": "qty",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "unit_cost",
+          "type": "DECIMAL(12,2)",
+          "description": ""
+        },
+        {
+          "name": "stock_value",
+          "type": "DECIMAL(18,2)",
+          "description": ""
+        }
+      ]
+    }
+  ]
+}

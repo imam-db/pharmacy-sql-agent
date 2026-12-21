@@ -1,0 +1,303 @@
+# Spec: Text-to-SQL agent over the pharmacy warehouse
+
+Status: **Draft** · Created: 2026-12-21 · Related ADRs: [0001](../adr/0001-separate-repo-reading-the-warehouse-file.md)
+
+## 1. Goal
+
+A small, honest example of **AI engineering on top of a data warehouse**: an agent that takes a business question in plain language, writes SQL against the star schema of [pharmacy-warehouse](https://github.com/imam-db/pharmacy-warehouse), runs it read-only, and answers with the numbers and the SQL it used.
+
+What it should show:
+
+- a hand-written **agent loop** with tool calling (no framework hiding the loop)
+- **grounding** in the real schema: table grain, column descriptions and the modelling traps of this warehouse
+- **guardrails** enforced in code, not in the prompt: read-only, one statement, row cap, timeout, step cap
+- an **evaluation set** with gold SQL, an automatic scorer and a held-out split
+- **measured** results: accuracy per question category, tokens, cost and latency per question, compared across a few variants
+
+Non-goals: a chat UI, a general "talk to any database" product, fine-tuning, retrieval over documents (that is the next project), or write access of any kind.
+
+## 2. Why this warehouse
+
+The warehouse is small (8 dimensions, 4 facts) but full of things a naive text-to-SQL system gets wrong. That makes the evaluation meaningful:
+
+| Trap | What goes wrong without grounding |
+| --- | --- |
+| SCD2 dimensions (`dim_product`, `dim_member`, `dim_employee`) | joining on the natural key duplicates rows; using `is_current` when the question is about the past gives the wrong category or price |
+| `fct_sales_line.is_voided` | revenue includes voided sales |
+| `fct_stock_daily` is a periodic snapshot | summing `qty_on_hand` across days (a semi-additive measure) |
+| `fct_purchase_order_line` is an accumulating snapshot | date keys of `-1` ("has not happened yet") treated as real dates |
+| `-1` member key = non-member | member counts include the placeholder row |
+| The central warehouse is a row in `dim_branch` | "per branch" answers include a location that sells nothing |
+| Simulated clock (the data covers 2025) | "last month" resolved against today's real date |
+
+The data is synthetic and the build is deterministic (same seed → identical warehouse), so gold answers never drift.
+
+## 3. Architecture
+
+```
+question (CLI)
+    │
+    ▼
+agent loop ──── LLM API (tool calling)
+    │  tools
+    ├── list_tables      → schema card (tables, grain, one-line description)
+    ├── describe_table   → columns, types, descriptions, sample values
+    └── run_sql          → guard → DuckDB (read-only) → rows or error
+    │
+    ▼
+answer: text + final SQL + result table + usage (steps, tokens, cost, latency)
+```
+
+Inputs from the warehouse repo, both read-only ([ADR 0001](../adr/0001-separate-repo-reading-the-warehouse-file.md)):
+
+1. the DuckDB file built there (`PHARMACY_DUCKDB_PATH`), schema `marts` only
+2. the dbt `manifest.json`, from which `scripts/build_schema_card.py` generates `schema/marts.json`. The generated file is committed, together with the warehouse commit it was built from, so the agent and the tests run without a dbt install.
+
+The card holds, per table: kind, grain and other dbt `meta`, the description, and per column the type (from the DuckDB file, since dbt does not record it), the description, the dimension a foreign key points to (dbt `relationships` tests) and the closed value list of a categorical column (dbt `accepted_values` tests).
+
+Found while generating it (warehouse commit `e323dbe`): only 31 of 177 columns have a description in dbt. Most names explain themselves (`qty_on_hand`, `is_voided`), but this is a real limit on layer 1 of the grounding (§5). The fix belongs in the warehouse repo, where the descriptions live; whether it is needed is a question for the evaluation, not an assumption.
+
+Layout:
+
+```
+agent/
+  __main__.py      CLI: python -m agent "question"
+  loop.py          the agent loop
+  tools.py         tool definitions and handlers
+  guard.py         SQL validation and the read-only connection
+  schema.py        loads schema/marts.json, renders the schema card
+  prompts.py       system prompt and domain notes
+  usage.py         token, cost and latency accounting
+evals/
+  questions.yml    the evaluation set
+  run.py           python -m evals.run
+  score.py         result comparison
+  results/         one report per run (markdown + JSON), committed
+schema/marts.json  generated schema card
+semantic/
+  glossary.yml     hand-written business meaning: metrics and terms (§5)
+tests/             pytest, no network
+```
+
+## 4. Tools
+
+| Tool | Input | Output |
+| --- | --- | --- |
+| `list_tables` | – | every `marts` table: name, kind (dimension / fact type), grain, description |
+| `describe_table` | `table` | columns with type and description; for columns with ≤ 20 distinct values, the values |
+| `run_sql` | `sql` | up to 200 rows as columns + rows, a `truncated` flag and the total row count; on failure, the guard or DuckDB error message |
+
+Errors go back to the model as tool results so it can correct itself. The loop stops when the model answers without a tool call, or when a cap is hit (§6).
+
+The final answer is structured: `answer` (text), `sql` (the one query the answer rests on), `assumptions` (list, e.g. "voided sales excluded"), and `cannot_answer` with a reason when the warehouse does not hold the data. The scorer reads `sql` and `cannot_answer`.
+
+## 5. Grounding
+
+Four layers, each one a variant in the evaluation (§8) so its value is measured instead of assumed:
+
+1. **Schema card** in the system prompt: all 12 tables with grain, key columns, and the dimension each foreign key points to (read from the dbt `relationships` tests, so join paths are never written by hand). It is small enough to send whole and is the same on every call, so it is cached.
+2. **Domain notes** in the system prompt: the traps in §2 written as rules ("exclude `is_voided` unless asked", "never sum `qty_on_hand` over dates", "today is the last `date_day` in `dim_date` that has sales").
+3. **`describe_table`** on demand for column detail and categorical values (data values are Indonesian, e.g. drug classes, so the model must look them up instead of guessing).
+
+4. **Glossary** in the system prompt: what business words mean in this warehouse (below).
+
+No few-shot SQL examples in the first version. They are a later variant, and none may come from the held-out split.
+
+### Glossary (`semantic/glossary.yml`)
+
+A lightweight semantic layer, not a formal ontology. The star schema already says what the entities and relationships are; the glossary adds only what the schema cannot say: how a **metric** is calculated and which column or filter a **business term** stands for. Domain notes (layer 2) are about modelling traps; the glossary is about meaning. Where the two overlap (voided sales), the glossary carries the definition and the note carries the warning.
+
+```yaml
+version: 1
+warehouse_commit: e323dbe        # same commit as schema/marts.json
+
+metrics:
+  - id: net_sales
+    label: Net sales
+    synonyms: [revenue, turnover, sales value]
+    description: Value of items sold after discounts, voided sales excluded.
+    table: fct_sales_line
+    expression: sum(net_amount)
+    filters: ["is_voided = false"]
+    additivity: additive          # additive | semi_additive | non_additive
+    unit: IDR
+
+  - id: gross_margin_pct
+    label: Gross margin %
+    synonyms: [margin, margin rate]
+    description: Gross margin as a share of net sales.
+    table: fct_sales_line
+    expression: sum(gross_margin_amount) / nullif(sum(net_amount), 0)
+    filters: ["is_voided = false"]
+    additivity: non_additive      # recompute from its parts at every level
+    unit: ratio
+
+  - id: stock_on_hand
+    label: Stock on hand
+    synonyms: [inventory, stock level]
+    description: Units in stock at the end of a day.
+    table: fct_stock_daily
+    expression: sum(qty_on_hand)
+    additivity: semi_additive
+    not_additive_over: [date_key] # pick one date, never sum across dates
+    unit: units
+
+terms:
+  - term: short-dated batch
+    synonyms: [short-dated stock]
+    description: A batch that arrived with little shelf life left.
+    table: dim_batch
+    filter: "is_short_dated = true"
+
+  - term: non-member sale
+    synonyms: [walk-in sale]
+    description: A sale with no member attached.
+    table: dim_sale_profile
+    filter: "is_member = false"
+```
+
+Fields:
+
+| Field | In | Meaning |
+| --- | --- | --- |
+| `id` / `term` | both | unique name; `id` is a stable identifier, `term` is the phrase itself |
+| `synonyms` | both | other phrasings; a phrase may appear in only one entry, so no word has two meanings |
+| `description` | both | one sentence, shown to the model |
+| `table` | both | the `marts` table the entry is defined on |
+| `expression` | metrics | a SQL aggregate over `table` |
+| `filters` / `filter` | both | conditions that are part of the definition |
+| `additivity` | metrics | `additive`, `semi_additive` (with `not_additive_over`) or `non_additive` |
+| `unit` | metrics | `IDR`, `units`, `ratio`, `days` |
+
+The entries above show the format; the real ones are written in phase 4 and checked against the schema card. Rules:
+
+- The whole file is rendered into the system prompt (it stays small: a few dozen entries). Looking entries up by search is the next project, which reuses this file as a document source.
+- Entries come from the warehouse docs and from failures on the `dev` split. Nothing is added because of a `test` question.
+- An entry earns its place only if it changes an answer. A term the model already resolves from column names and descriptions is left out.
+
+## 6. Guardrails
+
+Enforced in `guard.py`; the prompt only explains them.
+
+| Risk | Control |
+| --- | --- |
+| Writes or DDL | connection opened with `read_only=True`; the statement must parse as exactly one `SELECT` (CTEs allowed) |
+| Reading outside the warehouse | `enable_external_access = false` and `lock_configuration = true` on the connection; no `ATTACH`, `COPY`, `INSTALL`, `LOAD`, `PRAGMA`, `SET` |
+| Other schemas (`raw`, `staging`) | only `marts` and DuckDB's information schema may be referenced |
+| Huge results | results cut to 200 rows; the model is told the true row count |
+| Runaway queries | 10 s timeout, the query is interrupted |
+| Runaway loops | at most 8 tool calls and a token budget per question; hitting either returns `cannot_answer` |
+| Invented answers | `cannot_answer` is a first-class outcome and is scored (§7) |
+| Instructions hidden in data | tool output is data; the warehouse is synthetic and built from a pinned commit, so the risk is noted, not engineered against |
+| Secrets | the API key comes from the environment (`.env` is git-ignored); logs never include it |
+
+### Implementation (phase 1)
+
+`agent/guard.py`, checked against DuckDB 2.0.1:
+
+- The statement is split with `duckdb.extract_statements` and its type must be `SELECT`. Its parse tree (`json_serialize_sql`) is then walked: every table reference must be in `marts` or the information schema, or be a marts table or a CTE when it has no schema; `SHOW`, `DESCRIBE` and `SUMMARIZE` are refused; table functions are refused except `range`, `generate_series` and `unnest`. Checking the tree instead of the text is what makes quoting, upper case, comments and subqueries irrelevant.
+- The connection sets `enable_external_access = false`, `python_enable_replacements = false`, `schema = 'marts'` and then `lock_configuration = true`.
+- **The lock does not cover the search path**: a session can still run `set schema = 'raw'` afterwards. The statement check is therefore the control for other schemas, not the connection. A test pins this behaviour so a DuckDB upgrade that changes it is noticed.
+- A `PIVOT` statement is not a `SELECT` to DuckDB and is refused; conditional aggregation does the same job.
+- The timeout is a timer that calls `interrupt()` on the connection. The connection stays usable afterwards.
+- When a result is cut to 200 rows, the true row count comes from a second `count(*)` over the same query, inside the same timeout.
+- Errors are three classes the loop can tell apart: `GuardError` (refused before running), `QueryError` (DuckDB failed; the message keeps DuckDB's "did you mean" hint) and `QueryTimeout`. Every row of this table has at least one pytest case, including an adversarial list (multi-statement input, comments hiding DML, `read_csv`, `ATTACH`, a `marts`-looking name in another schema).
+
+## 7. Evaluation
+
+**Set.** `evals/questions.yml`, at least 50 questions against the one-year, seed-42 build:
+
+| Category | About | Count (min) |
+| --- | --- | --- |
+| `single` | one fact, simple filter or aggregate | 8 |
+| `join` | fact + 1–3 dimensions | 10 |
+| `scd2` | historical vs. current attribute (price rises, reclassified products, member tier changes) | 8 |
+| `snapshot` | stock on a date, stock trend, near-expiry | 6 |
+| `accumulating` | supplier lead time, late and short deliveries, open POs | 6 |
+| `time` | relative dates on the simulated clock, month and weekday logic | 5 |
+| `unanswerable` | data the warehouse does not have (competitor prices, doctor names, 2024) | 4 |
+| `ambiguous` | needs a stated assumption ("best branch") | 3 |
+
+Each entry: `id`, `question`, `category`, `gold_sql`, `compare` (`set`, `ordered` or `scalar`), `split` (`dev` or `test`), optional `tags` and optional `notes`. At least 12 questions, spread over both splits, carry the tag `business_term`: they use a business word ("margin", "walk-in sales") and name no column, so the glossary variant has something to prove. Simplified slices of the ten analyses in the warehouse repo are one source of questions; their findings are not given to the agent.
+
+**Split.** 60% `dev`, used freely while tuning prompts; 40% `test`, run only for reported numbers. Prompts and domain notes must not quote `test` questions.
+
+**Scoring.** Execution accuracy: run the agent's final SQL and the gold SQL on the same file and compare results.
+
+- column names and column order are ignored; row order matters only for `ordered`
+- numbers match within a relative tolerance of 1e-6; decimals and floats compare by value
+- extra columns in the agent's result are allowed when the gold columns are all present (`set` and `ordered`)
+- `unanswerable`: correct only if `cannot_answer` is set
+- `ambiguous`: scored against each accepted gold SQL; correct if any matches and an assumption is stated
+
+A question is either correct or not. There is no LLM judge in the first version; a wrong-but-plausible answer is the failure this project is about.
+
+**Metrics per run.** Accuracy overall, per category, per split and on the `business_term` subset; mean tool calls; share of questions with at least one SQL error and the share that recovered; input, output and cached tokens; cost per question; p50 and p95 latency.
+
+**Reports.** `evals/results/<date>-<variant>.md` and `.json`, committed. The README shows the latest comparison table.
+
+## 8. Variants to compare
+
+| Variant | Purpose |
+| --- | --- |
+| A. Schema card only | baseline |
+| B. A + domain notes | what the modelling knowledge is worth |
+| C. B with a smaller, cheaper model | accuracy per unit of cost |
+| D. B without `describe_table` | whether the extra tool pays for its tokens |
+| E. B + glossary | what explicit business meaning adds on top of modelling notes, overall and on the `business_term` subset |
+
+E is compared with B on accuracy and on cost: the glossary adds input tokens to every question, so the report states the extra cost per question next to the gain. If E does not beat B, that is reported as the finding, with the questions where it helped and where it did not.
+
+Each variant is one config file under `evals/variants/`. A full run of all variants has a hard budget cap; the runner stops when it is reached.
+
+## 9. Testing
+
+Runs without network or API key, in CI on every push and pull request:
+
+- `guard.py`: every control in §6, plus the adversarial list
+- `score.py`: each comparison mode, tolerance, extra columns, empty results
+- `schema.py`: the committed schema card loads and covers every table referenced by the gold SQL
+- `glossary.yml`: valid against its format; ids and phrases unique across entries; every `table` and every column named in an expression or filter exists in the schema card; when a warehouse file is present, each metric runs as `select <expression> from marts.<table> where <filters>` through the guard
+- `loop.py`: driven by a scripted fake client (tool call → error → corrected call → answer; step cap; budget cap)
+- gold SQL: when a warehouse file is present, every `gold_sql` runs, passes the guard and returns rows (skipped otherwise)
+
+The evaluation itself costs money and needs a secret, so it runs by hand (`python -m evals.run`), not in CI.
+
+## 10. Phases
+
+| Phase | Scope |
+| --- | --- |
+| 0 | Repo and documentation foundation (this spec, ADR 0001) |
+| 1 | `guard.py` + read-only connection + tests; schema card script |
+| 2 | Tools, agent loop, CLI; fake-client tests |
+| 3 | Evaluation set (dev split first), scorer, runner |
+| 4 | Baseline run, variants A–D, glossary and variant E, held-out numbers, report |
+| 5 | README with results and failure analysis; portfolio card |
+
+## 11. Done criteria
+
+- [ ] `python -m agent "…"` answers a question with text, SQL and usage figures
+- [ ] No test in the adversarial list gets past the guard
+- [ ] ≥ 50 evaluation questions, every gold SQL verified against the seed-42 build
+- [ ] Held-out accuracy, cost per question and latency are reported for variants A–E
+- [ ] The README names at least three real failure cases and what fixed (or did not fix) them
+- [ ] CI is green without any API key
+
+A target of 80% held-out accuracy for variant B is a hope, not a criterion: the result is reported whatever it is.
+
+## 12. Open decisions
+
+Each becomes an ADR when it is settled.
+
+| Decision | Recommendation | Why |
+| --- | --- | --- |
+| LLM provider and SDK | Claude API through the official Python SDK, model set by an env variable | tool calling and prompt caching are first-class; the model can be swapped per variant. API usage is billed separately from a Claude subscription |
+| Agent framework | none | the loop is the thing being learned; about 100 lines |
+| How CI gets a warehouse file | not needed in the first version (gold-SQL tests skip without it) | building it needs Postgres and the simulator; a published DuckDB artifact from the warehouse repo is the later answer |
+
+## 13. Out of scope (for now)
+
+- A web or chat interface
+- Retrieval over the warehouse docs and an MCP server (the next project; this agent's tools are shaped so they can be exposed that way)
+- Few-shot example selection, fine-tuning, an LLM judge
+- Multi-turn conversations: one question, one answer

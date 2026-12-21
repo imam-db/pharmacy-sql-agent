@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# DuckDB (the warehouse file is built in pharmacy-warehouse, never committed here)
+*.duckdb
+*.duckdb.wal
+data/
+
+# Per-run agent traces
+runs/
