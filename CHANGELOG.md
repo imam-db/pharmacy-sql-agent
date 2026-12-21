@@ -25,7 +25,7 @@
 ### Changed
 
 - The repository is public at https://github.com/imam-db/pharmacy-sql-agent. The CI workflow ran there for the first time and passed (250 tests, no key and no warehouse file).
-- Roadmap: the results page is planned for warehouse.vvizh.com.
+- Roadmap: the results page is planned for warehouse.vvizh.com; phase 1 no longer says CI has not run.
 
 ## 2026-12-21 — Results export and README
 
