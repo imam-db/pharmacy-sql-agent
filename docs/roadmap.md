@@ -25,11 +25,8 @@ A form on the agent page that runs the agent on a visitor's question. Spec: [spe
 | 5 | Form on the agent page | Done in vvizh-warehouse: on the page since 2026-12-21 |
 | 6–7 | Hand tests, launch with a low budget, write-up | Launched with 5 questions per visitor and 100 per day. The limits and the error paths have not been exercised live; no write-up yet |
 
-## Project 2: retrieval over the warehouse documents, and an MCP server (spec drafted)
-
-Spec: [specs/docs-retrieval-mcp.md](specs/docs-retrieval-mcp.md). A draft, not reviewed; nothing is built. Phase 0 is the review and the open decisions in its §12 (where the code lives, where embeddings come from).
-
 ## Future work (not scheduled)
 
+- Retrieval over the warehouse docs and an MCP server exposing the same tools: the next project, in its own repository (`pharmacy-docs-retrieval`, not published yet). It may ask this repository to become an installable package, so its tools and guard can be used from there
 - A published DuckDB artefact from pharmacy-warehouse, so CI here can run the gold SQL
 - Few-shot example selection as an evaluation variant

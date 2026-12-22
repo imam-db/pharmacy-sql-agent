@@ -2,7 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
-| 2026-12-22 | – | Spec draft for project 2: retrieval over the warehouse documents and an MCP server. Roadmap: the demo's form and launch rows brought up to date | [spec](docs/specs/docs-retrieval-mcp.md) |
+| 2026-12-22 | [#4](https://github.com/imam-db/pharmacy-sql-agent/pull/4) | Roadmap: the demo's form and launch rows brought up to date; retrieval and an MCP server are the next project, in its own repository. Document map: the live demo is no longer a draft | – |
 | 2026-12-21 | – | Docs: the demo is live; first real question answered end to end from the owner's browser. Turnstile does not pass in an automated browser, so this check is done by hand | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | `preview_urls: false`: per-version URLs would keep an open version reachable after the kill switch is closed | [spec §4.3](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Demo opened: `DEMO_OPEN` is `true`. Merging this deploys it | [spec §10](docs/specs/live-demo.md) |
