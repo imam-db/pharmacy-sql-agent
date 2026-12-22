@@ -36,6 +36,7 @@ Text-to-SQL agent over the `marts` schema of the sibling repo `../pharmacy-wareh
 
 ## Principles
 
+- `agent` and `evals` can be installed from git by another repository at a pinned commit (ADR 0007): treat their module and function names, and the shape of the schema card, as an interface. `uv build --wheel` builds the package; here `uv sync` still installs dependencies only.
 - The warehouse is read-only input (ADR 0001): never write to the DuckDB file, never import code from the warehouse repo.
 - Guardrails live in code and have tests; the prompt only explains them.
 - Tests and CI run without network or API key. The evaluation costs money and runs by hand.

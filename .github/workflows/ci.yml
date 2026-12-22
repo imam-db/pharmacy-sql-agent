@@ -32,6 +32,15 @@ jobs:
       - name: Tests
         run: uv run pytest -q
 
+      # ADR 0007: another repository installs this one from git. Build it, install it somewhere empty, use it.
+      - name: Package builds and works when installed
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv" "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          venv/bin/python -c "import agent.schema as s; from agent.tools import ToolBox; from agent.guard import Warehouse; from evals.questions import QUESTIONS_PATH; assert 'site-packages' in s.__file__, s.__file__; assert len(s.load_card()['tables']) > 0; assert QUESTIONS_PATH.exists()"
+
   frontdoor:
     runs-on: ubuntu-latest
     timeout-minutes: 10
