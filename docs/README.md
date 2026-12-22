@@ -4,7 +4,7 @@
 | --- | --- |
 | [../CHANGELOG.md](../CHANGELOG.md) | **What** changed, per change or PR; newest first |
 | [adr/](adr/README.md) | **Why** big decisions were made |
-| [specs/](specs/) | Technical detail of features, written before implementation: [the agent](specs/text-to-sql-agent.md), [a live demo](specs/live-demo.md) (draft) |
+| [specs/](specs/) | Technical detail of features, written before implementation: [the agent](specs/text-to-sql-agent.md), [the live demo](specs/live-demo.md), [retrieval and an MCP server](specs/docs-retrieval-mcp.md) (draft) |
 | [roadmap.md](roadmap.md) | Plan by phase and its status |
 
 ## Workflow
