@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | [#4](https://github.com/imam-db/pharmacy-sql-agent/pull/4) | Roadmap: the demo's form and launch rows brought up to date; retrieval and an MCP server are the next project, in its own repository. Document map: the live demo is no longer a draft | – |
 | 2026-12-22 | [#5](https://github.com/imam-db/pharmacy-sql-agent/pull/5) | The repository can be installed from git by another project: build configuration, the schema card travels inside `agent`, CI builds and installs the wheel. Nothing changes for running it here or for the demo | [ADR 0007](docs/adr/0007-installable-from-git-run-from-the-checkout.md) |
 | 2026-12-21 | – | Docs: the demo is live; first real question answered end to end from the owner's browser. Turnstile does not pass in an automated browser, so this check is done by hand | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | `preview_urls: false`: per-version URLs would keep an open version reachable after the kill switch is closed | [spec §4.3](docs/specs/live-demo.md) |

@@ -22,11 +22,11 @@ A form on the agent page that runs the agent on a visitor's question. Spec: [spe
 | 2 | `service/`: event stream, limits, tests | Done on branch `feat/live-demo-service`, with a scripted model, and one real question through the local service (8,845 tokens, 7.0 s) |
 | 3 | Container image and deploy | Host: Cloudflare Containers (ADR 0006). Deployed 2026-12-21 by Workers Builds to `https://pharmacy-sql-agent-demo.imam0067.workers.dev`: the image built on the first try. The container started and answered on the first real question |
 | 4 | Front door Worker | Deployed, open since 2026-12-21. Checked live while closed: `/status`, 404, 403 without or with a foreign origin, the closed refusal, CORS preflight. Open: one example question answered end to end from the owner's browser (Turnstile, container start, streaming). Not exercised live: the per-visitor and daily limits, the busy and error paths |
-| 5 | Form on the agent page | Not started |
-| 6–7 | Hand tests, launch with a low budget, write-up | Not started |
+| 5 | Form on the agent page | Done in vvizh-warehouse: on the page since 2026-12-21 |
+| 6–7 | Hand tests, launch with a low budget, write-up | Launched with 5 questions per visitor and 100 per day. The limits and the error paths have not been exercised live; no write-up yet |
 
 ## Future work (not scheduled)
 
-- Retrieval over the warehouse docs and an MCP server exposing the same tools
+- Retrieval over the warehouse docs and an MCP server exposing the same tools: the next project, in its own repository (`pharmacy-docs-retrieval`, not published yet). It may ask this repository to become an installable package, so its tools and guard can be used from there
 - A published DuckDB artefact from pharmacy-warehouse, so CI here can run the gold SQL
 - Few-shot example selection as an evaluation variant
