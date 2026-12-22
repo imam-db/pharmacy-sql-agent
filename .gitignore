@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+dist/
 
 # DuckDB (the warehouse file is built in pharmacy-warehouse, never committed here)
 *.duckdb

@@ -2,6 +2,7 @@
 
 | Date | PR | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | – | The repository can be installed from git by another project: build configuration, the schema card travels inside `agent`, CI builds and installs the wheel. Nothing changes for running it here or for the demo | [ADR 0007](docs/adr/0007-installable-from-git-run-from-the-checkout.md) |
 | 2026-12-21 | – | Docs: the demo is live; first real question answered end to end from the owner's browser. Turnstile does not pass in an automated browser, so this check is done by hand | [spec](docs/specs/live-demo.md) |
 | 2026-12-21 | – | `preview_urls: false`: per-version URLs would keep an open version reachable after the kill switch is closed | [spec §4.3](docs/specs/live-demo.md) |
 | 2026-12-21 | – | Demo opened: `DEMO_OPEN` is `true`. Merging this deploys it | [spec §10](docs/specs/live-demo.md) |

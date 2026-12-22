@@ -10,7 +10,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-CARD_PATH = Path(__file__).resolve().parent.parent / "schema" / "marts.json"
+_REPO_CARD = Path(__file__).resolve().parent.parent / "schema" / "marts.json"
+_PACKAGED_CARD = Path(__file__).resolve().parent / "_card" / "marts.json"  # where the wheel puts it (pyproject.toml)
+# In a checkout the card is at schema/marts.json; installed as a package it travels inside `agent`.
+CARD_PATH = _REPO_CARD if _REPO_CARD.exists() or not _PACKAGED_CARD.exists() else _PACKAGED_CARD
 
 
 def load_card(path: str | Path = CARD_PATH) -> dict[str, Any]:
